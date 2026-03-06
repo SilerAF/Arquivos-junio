@@ -1,0 +1,1080 @@
+{
+  "name": "[NHD] PROCESSA MENSAGEM CLIENTE",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "delete-message",
+        "instanceName": "digiyou 9664",
+        "remoteJid": "556199171067@s.whatsapp.net",
+        "messageId": "3EB0194B15A78F42223E2AA61271ECE85615DD6C",
+        "fromMe": true
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2896,
+        1280
+      ],
+      "id": "5a9f5f12-cd86-413f-90ee-dd90f3d8755a",
+      "name": "Evolution API",
+      "credentials": {
+        "evolutionApi": {
+          "id": "M0FdpPeUADEWa98d",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://168.138.249.20:3006/api/v1/prediction/c78d32d3-228a-4e6b-b220-6a9acb560e7e",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer XjXjcGEftluxm4HWLdJCTfvDEicGF6pyVX3xzPETAVg"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"question\": \" o cnpj da empresa é {{ $item(\"0\").$node[\"EXTRAI CARTÃO CNPJ\"].json[\"cnpj\"] }}\",\n  \"overrideConfig\": {\n    \"sessionId\": \"{{ $item(\"0\").$node[\"sessao\"].json[\"session\"] }}.{{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"key\"][\"remoteJid\"] }}\",\n    \"modelName\":\"gpt-4.1\",\n    \"vars\": {\n            \"telefone\": \"{{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"key\"][\"remoteJid\"].split('@')[0] }}\"}\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2896,
+        1504
+      ],
+      "id": "430fa4a9-9323-4646-a658-a47b1b29c4da",
+      "name": "FLOWISE CNPJ EXTRAIDO OCR"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "817b9b9c-fa5b-4c8a-8ac8-0515d433c364"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "52aaf749-fe4f-44e4-880e-15b2bfc027f1",
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "extendedTextMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "c0e434dd-1268-421d-b81b-3a5e90ed9550",
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "imageMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "e514e613-fd6a-48bd-b0ae-bae2448c810e",
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "MESSAGE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "ead847ea-debe-4c53-bc85-e658f6f79321",
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "listResponseMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "lista"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "050d2b5d-0ea8-4277-a12e-e17a3bf34fca",
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "DOCUMENTO"
+            }
+          ]
+        },
+        "options": {
+          "looseTypeValidation": true
+        }
+      },
+      "id": "9ad61da0-54c5-4e0e-bad2-3b984aedd4ed",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        -2752,
+        2432
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://wppconnect.digiyou.com.br/chat/getBase64FromMediaMessage/NA%20HORA%20DIGITAL/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": {\n    \"key\": {\n      \"id\": \"{{ $item(\"0\").$node[\"Webhook1\"].json[\"body\"][\"data\"][\"key\"][\"id\"] }}\"\n    }\n  },\n  \"convertToMp4\": false\n} ",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2320,
+        2960
+      ],
+      "id": "d4f4d7fa-3195-4f58-92cd-dd8c0457a196",
+      "name": "BAIXA DOCUMENTO1"
+    },
+    {
+      "parameters": {
+        "mode": "jsonToBinary",
+        "convertAllData": false,
+        "sourceKey": "base64",
+        "options": {
+          "dataIsBase64": true,
+          "encoding": "utf8",
+          "fileName": "DOCUMENTO.pdf",
+          "mimeType": "application/pdf"
+        }
+      },
+      "id": "1db2905b-d1ee-474a-8ddb-4804836b3de0",
+      "name": "Converte DOC1",
+      "type": "n8n-nodes-base.moveBinaryData",
+      "typeVersion": 1,
+      "position": [
+        -2096,
+        2960
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://wppconnect.digiyou.com.br/chat/getBase64FromMediaMessage/NA%20HORA%20DIGITAL/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": {\n    \"key\": {\n      \"id\": \"{{ $item(\"0\").$node[\"Webhook1\"].json[\"body\"][\"data\"][\"key\"][\"id\"] }}\"\n    }\n  },\n  \"convertToMp4\": false\n} ",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -976,
+        2672
+      ],
+      "id": "40d6e47b-f8f7-49c6-bcf6-c890aee85622",
+      "name": "BAIXA IMAGEM1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e28b875-ab17-48df-98ff-7608a0c25eda",
+              "name": "text",
+              "value": "Olá gostaria de iniciar a solicitação de um certificado digital",
+              "type": "string"
+            },
+            {
+              "id": "e294c4cd-adbb-4efa-a46c-61459cc98d4b",
+              "name": "sessionId",
+              "value": "={{ $('Webhook1').item.json.body.data.key.remoteJid }}nhd",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -528,
+        2304
+      ],
+      "id": "db7ba086-cc62-4e75-aa7a-642e33848901",
+      "name": "Edit Fields5"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NLUdHIdWCgHGqBXb",
+          "mode": "list",
+          "cachedResultName": "[AUX] PROCESSA AUDIO DO CLIENTE"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "body_data_key_id": "={{ $json.body.data.key.id }}"
+          },
+          "matchingColumns": [
+            "body_data_key_id"
+          ],
+          "schema": [
+            {
+              "id": "body_data_key_id",
+              "displayName": "body_data_key_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -528,
+        2112
+      ],
+      "name": "PROCESSA AUDIO DO CLIENTE1",
+      "id": "f2dd8b3e-e53a-4022-a0f5-1e9f5f1b5e86"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -752,
+        2672
+      ],
+      "id": "cc8f8550-d4ca-48ff-88ec-76334e24131e",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "P4gjJhgGUwJvgcu6",
+          "mode": "list",
+          "cachedResultName": "[AUX][NHD]IDENTIFICA DOCUMENTO RECEBIDO"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "base64_firstItem": "={{ $('BAIXA DOCUMENTO1').first().json.base64 }}"
+          },
+          "matchingColumns": [
+            "base64_firstItem"
+          ],
+          "schema": [
+            {
+              "id": "base64_firstItem",
+              "displayName": "base64_firstItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -1840,
+        3296
+      ],
+      "name": "Call [AUX]IDENTIFICA DOCUMENTO RECEBIDO1",
+      "id": "61712975-32ed-47eb-9ac3-4d3f9276689c"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "nEvzIum6wuovLgW5",
+          "mode": "list",
+          "cachedResultName": "[AUX] SPLITA CARTÃO CNPJ"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "base64_firstItem": "={{ $('BAIXA DOCUMENTO1').first().json.base64 }}"
+          },
+          "matchingColumns": [
+            "base64_firstItem"
+          ],
+          "schema": [
+            {
+              "id": "base64_firstItem",
+              "displayName": "base64_firstItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -976,
+        3088
+      ],
+      "name": "Call [AUX] SPLITA CARTÃO CNPJ1",
+      "id": "17c7a331-2221-4b5c-acb1-ac7df7ef6751"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e28b875-ab17-48df-98ff-7608a0c25eda",
+              "name": "text",
+              "value": "={{ $('Webhook1').item.json.body.data.message.documentMessage.caption || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "e294c4cd-adbb-4efa-a46c-61459cc98d4b",
+              "name": "sessionId",
+              "value": "={{ $('Webhook1').item.json.body.data.key.remoteJid }}nhd",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -528,
+        2864
+      ],
+      "id": "a7f118ae-e0d3-470a-a79c-a92129b42f09",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "U2xllzVXtl4T4LfD",
+          "mode": "list",
+          "cachedResultName": "[AUX]EXTRAI IMAGEM CNH"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -1200,
+        2864
+      ],
+      "name": "Call [AUX]EXTRAI IMAGEM CNH1",
+      "id": "49c81f6f-21d4-46d3-bd3d-a862d74cb1f8"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.content }}",
+                    "rightValue": "CNH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "5dd55364-b3ff-4551-9095-9ec2802d8bb6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CNH"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cc76a932-fab8-4411-b51c-01bf7802678e",
+                    "leftValue": "={{ $json.content }}",
+                    "rightValue": "CARTAO_CNPJ",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "={{ $json.content }}"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1424,
+        3024
+      ],
+      "id": "d5639703-37b4-430d-9408-82785847f05d",
+      "name": "Switch4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const texto = $item(\"0\").$node[\"CONVERTE PDF  PRA IMAGEM1\"].json[\"data\"];\n\nconst regexCNPJ = /\\b\\d{2}\\.\\d{3}\\.\\d{3}\\/\\d{4}-\\d{2}\\b/g;\nconst matches = texto.match(regexCNPJ) || [];\n\nif (matches.length === 0) {\n  throw new Error(\"Nenhum CNPJ encontrado no texto.\");\n}\n\nreturn matches.map(cnpj => ({ cnpj }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1200,
+        3088
+      ],
+      "id": "42a1ba68-db81-4f9b-9503-32238754755d",
+      "name": "EXTRAI CARTÃO CNPJ1",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5677b513-4dad-4a65-ab62-e0f4c0cd3356",
+              "leftValue": "={{ $item(\"0\").$node[\"Converte DOC1\"].json[\"fileName\"] }}",
+              "rightValue": "CNH",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "48c4d631-af85-4d8c-a6f2-7f3064cdae24",
+              "leftValue": "={{ $item(\"0\").$node[\"Converte DOC1\"].json[\"fileName\"] }}",
+              "rightValue": "cnh",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1872,
+        2960
+      ],
+      "id": "2db28cd7-bbac-4488-a1a9-8dc7e9095fd3",
+      "name": "CNH NO TITULO?1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b140728-1903-46bc-9ca7-c6b691e0375b",
+              "name": "sessionId",
+              "value": "={{$json.body.message.from}}nhd",
+              "type": "string"
+            },
+            {
+              "id": "7febad57-a934-44e3-8749-e85576300a70",
+              "name": "=text",
+              "value": "={{ $json.body.message.contents[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -528,
+        2496
+      ],
+      "id": "2ae38f32-df5e-4103-8bcb-dbf19c37ca25",
+      "name": "Edit Fields6"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -752,
+        2960
+      ],
+      "id": "aa0fc95f-460b-4d33-acb1-07736a5f1417",
+      "name": "Convert to File3"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -3408,
+        2496
+      ],
+      "id": "52b2956c-8ae4-4eac-9146-17abf50e2a16",
+      "name": "Webhook1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $('Webhook1').all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3008,
+        2496
+      ],
+      "id": "e3acd049-4279-4ca1-8c01-015eb78fa548",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all()"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        2672
+      ],
+      "id": "698d523a-c01a-4621-9d75-e71efdcff5ea",
+      "name": "agregate"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('agregate').all()"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        2672
+      ],
+      "id": "7c611da1-425e-4e7f-b9d4-26d0aad11842",
+      "name": "agregate1"
+    }
+  ],
+  "pinData": {
+    "Webhook1": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8ndeveloper.digiyou.com.br",
+            "x-real-ip": "168.138.249.20",
+            "x-forwarded-for": "168.138.249.20",
+            "x-forwarded-proto": "https",
+            "connection": "upgrade",
+            "content-length": "707",
+            "accept": "application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7",
+            "content-type": "application/json",
+            "user-agent": "axios/1.8.3",
+            "accept-encoding": "gzip, compress, deflate, br"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "type": "MESSAGE",
+            "id": "e801f952-2a70-4305-85ef-1e416ea2c3c6",
+            "timestamp": "2025-11-12 12:58:38 pm",
+            "subscriptionId": "00ab2cb3-6fc4-49d8-be22-4d61dce9f48e",
+            "providerMessageId": "ZEdNckhIbnQvU3haSk50YjF6UHBTTWFiMkgyNkNpQXZwTHB1Wk4zREFscm9ETG54ajY4dVN6YnE1NHk3anZWdlU5WnJFdHFJSGlrUDcwcU9FSXA2eXJvK25qeFNLYWtNK1N0aWNoeCt5MWM9",
+            "channel": "whatsapp_business_account",
+            "direction": "IN",
+            "message": {
+              "id": "e801f952-2a70-4305-85ef-1e416ea2c3c6",
+              "from": "556192626256",
+              "to": "00ab2cb3-6fc4-49d8-be22-4d61dce9f48e",
+              "direction": "IN",
+              "channel": "whatsapp_business_account",
+              "visitor": {
+                "name": "Mateus",
+                "firstName": "",
+                "lastName": "",
+                "picture": ""
+              },
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "horacio"
+                }
+              ],
+              "timestamp": "2025-11-12 12:58:38 pm"
+            }
+          },
+          "webhookUrl": "https://n8ndeveloper.digiyou.com.br/webhook/criaPedidosnhd2025Indicacao",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "PROCESSA AUDIO DO CLIENTE1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "BAIXA IMAGEM1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "BAIXA DOCUMENTO1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BAIXA DOCUMENTO1": {
+      "main": [
+        [
+          {
+            "node": "Converte DOC1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converte DOC1": {
+      "main": [
+        [
+          {
+            "node": "CNH NO TITULO?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BAIXA IMAGEM1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call [AUX]IDENTIFICA DOCUMENTO RECEBIDO1": {
+      "main": [
+        [
+          {
+            "node": "Switch4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call [AUX] SPLITA CARTÃO CNPJ1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call [AUX]EXTRAI IMAGEM CNH1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch4": {
+      "main": [
+        [
+          {
+            "node": "Call [AUX]EXTRAI IMAGEM CNH1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "EXTRAI CARTÃO CNPJ1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EXTRAI CARTÃO CNPJ1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Call [AUX] SPLITA CARTÃO CNPJ1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CNH NO TITULO?1": {
+      "main": [
+        [
+          {
+            "node": "Call [AUX]EXTRAI IMAGEM CNH1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call [AUX]IDENTIFICA DOCUMENTO RECEBIDO1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields4": {
+      "main": [
+        [
+          {
+            "node": "agregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields6": {
+      "main": [
+        [
+          {
+            "node": "agregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields5": {
+      "main": [
+        [
+          {
+            "node": "agregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PROCESSA AUDIO DO CLIENTE1": {
+      "main": [
+        [
+          {
+            "node": "agregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "agregate": {
+      "main": [
+        [
+          {
+            "node": "agregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2ed7b1d4-2353-494f-829e-546ebb8a40d2",
+  "meta": {
+    "instanceId": "e5755c11f25539e3ca0ea93a053bf8084e1d7aa5aacdc2871fc555e3d9960d1f"
+  },
+  "id": "9saA70EKgRt19Pm2",
+  "tags": []
+}

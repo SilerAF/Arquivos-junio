@@ -1,0 +1,549 @@
+{
+  "name": "[AUX][NHD]ENVIA ATENDIMENTO IMEDIATO",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "120363398600784001@g.us",
+        "messageText": "=*Atenção! Um cliente entrou na fila para videoconferência*\nIdentificador: {{ $item(\"0\").$node[\"CONSULTA JID BD  - ATEDIMENTO IMEDIATO\"].json[\"pedido_id\"] }}\n",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2128,
+        2064
+      ],
+      "id": "6f7aff72-eb91-45c4-a7f3-7dc95482e8b4",
+      "name": "Envia protocolo falhou grupo NHD2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://digiyou.com.br:4006/geraProtocoloSYN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api-key",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "id",
+              "value": "={{ $item(\"0\").$node[\"BUSCA DADOS PEDIDO\"].json[\"Identificador\"] }}"
+            },
+            {
+              "name": "subdomain",
+              "value": "nahoradigital"
+            },
+            {
+              "name": "username",
+              "value": "MATEUS-INTEGRACAO"
+            },
+            {
+              "name": "password",
+              "value": "12345"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2352,
+        1968
+      ],
+      "id": "e5dee8d8-efba-4895-940d-776d5a40d5f1",
+      "name": "PROTOCOLO",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 3,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "whatsapp_contact",
+          "mode": "list",
+          "cachedResultName": "whatsapp_contact"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "jid",
+              "value": "={{ $json.body.data.key.remoteJid }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -2912,
+        1872
+      ],
+      "id": "74218ce7-ef2b-4213-8a99-768a85038bc4",
+      "name": "CONSULTA JID BD  - ATEDIMENTO IMEDIATO",
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "dados",
+          "mode": "list",
+          "cachedResultName": "dados"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "Identificador",
+              "value": "={{ $item(\"0\").$node[\"CONSULTA JID BD  - ATEDIMENTO IMEDIATO\"].json[\"pedido_id\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -2736,
+        1872
+      ],
+      "id": "7eecab4d-35a7-4425-b832-5e7c594d9a26",
+      "name": "BUSCA DADOS PEDIDO",
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "120363344616833388@g.us",
+        "messageText": "=*Atenção! Um cliente entrou na fila para atendimento imediato*\nIdentificador: {{ $item(\"0\").$node[\"CONSULTA JID BD  - ATEDIMENTO IMEDIATO\"].json[\"pedido_id\"] }}\nNome: {{ $item(\"0\").$node[\"BUSCA DADOS PEDIDO\"].json[\"Nome\"] }}\nTelefone: +{{ $item(\"0\").$node[\"Start\"].json[\"body\"][\"data\"][\"key\"][\"remoteJid\"].split('@')[0] }}\nProtocolo: {{ $item(\"0\").$node[\"PROTOCOLO\"].json[\"protocolo\"] }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -1904,
+        1872
+      ],
+      "id": "c5f637d5-17f3-42fe-ab6c-bf6e9dd54d00",
+      "name": "Envia atendimento imediato grupo CCN",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": {
+          "__rl": true,
+          "value": "dados",
+          "mode": "list",
+          "cachedResultName": "dados"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "Identificador",
+        "valueToMatchOn": "={{ $item(\"0\").$node[\"BUSCA DADOS PEDIDO\"].json[\"Identificador\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "Protocolo_SYNGULAR",
+              "value": "={{ $item(\"0\").$node[\"PROTOCOLO\"].json[\"protocolo\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b115750a-6acd-4e67-a6d2-f1c5526aad33",
+      "name": "ARMAZENA PROTOCOLO BD",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.2,
+      "position": [
+        -2128,
+        1872
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $item(\"0\").$node[\"BUSCA DADOS PEDIDO\"].json[\"Autoridade_Certificadora\"] }}",
+                    "rightValue": "SOLUTI",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d17da51e-e488-42a2-850b-4cd62474ef29"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "122d5765-3bb7-40b2-a913-c0e428acfd1d",
+                    "leftValue": "={{ $item(\"0\").$node[\"BUSCA DADOS PEDIDO\"].json[\"Autoridade_Certificadora\"] }}",
+                    "rightValue": "SERPRO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "52ac5022-bf29-47d9-9ed5-e174b57e3e23",
+                    "leftValue": "={{ $item(\"0\").$node[\"BUSCA DADOS PEDIDO\"].json[\"Autoridade_Certificadora\"] }}",
+                    "rightValue": "BRY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -2576,
+        1840
+      ],
+      "id": "3124c10a-5884-46fd-b1e8-abcc76f1c5f5",
+      "name": "Switch4"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "120363398600784001@g.us",
+        "messageText": "=*Atenção! Um cliente entrou na fila para videoconferência*\nIdentificador: {{ $item(\"0\").$node[\"CONSULTA JID BD  - ATEDIMENTO IMEDIATO\"].json[\"pedido_id\"] }}\nNome: {{ $item(\"0\").$node[\"BUSCA DADOS PEDIDO\"].json[\"Nome\"] }}\nTelefone: +{{ $item(\"0\").$node[\"Start\"].json[\"body\"][\"data\"][\"key\"][\"remoteJid\"].split('@')[0] }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2352,
+        1776
+      ],
+      "id": "0af588bd-af8a-4ae8-91ca-7bd332cd207f",
+      "name": "Envia atendimento imediato grupo NHD",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c5eee7f7-7fac-4f30-8ad3-0f80f1d4377f",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -3120,
+        1872
+      ]
+    }
+  ],
+  "pinData": {
+    "Start": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.digiyou.com.br",
+            "content-length": "2098",
+            "content-type": "application/json",
+            "user-agent": "axios/1.7.9",
+            "accept-encoding": "gzip, compress, deflate, br"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "messages.upsert",
+            "instance": "NA HORA DIGITAL",
+            "data": {
+              "key": {
+                "remoteJid": "556191649272@s.whatsapp.net",
+                "fromMe": false,
+                "id": "3A72C24E0F47D9B8EEFA"
+              },
+              "pushName": "Soninha Fernandes",
+              "status": "DELIVERY_ACK",
+              "message": {
+                "messageContextInfo": {
+                  "deviceListMetadata": {
+                    "senderKeyHash": "vmxEYdCQqLZnKQ==",
+                    "senderTimestamp": "1757431146",
+                    "recipientKeyHash": "YIkSGXvYJJot5A==",
+                    "recipientTimestamp": "1758503040"
+                  },
+                  "deviceListMetadataVersion": 2,
+                  "messageSecret": "+UIoERz7mx+fqZSv7WtjlWW4wyLWoQDieyZ9r/IU0A8="
+                },
+                "listResponseMessage": {
+                  "title": "🛎⏱",
+                  "listType": "SINGLE_SELECT",
+                  "singleSelectReply": {
+                    "selectedRowId": "2"
+                  },
+                  "contextInfo": {
+                    "stanzaId": "3EB0D587DAB9164190A147F7581593897BFB9AC2",
+                    "participant": "556182902828@s.whatsapp.net",
+                    "quotedMessage": {
+                      "listMessage": {
+                        "title": "Prefere ser atendido agora? 🤔",
+                        "description": "Clique no botão abaixo! 👇🏼",
+                        "buttonText": "ATENDIMENTO IMEDIATO ",
+                        "listType": "SINGLE_SELECT",
+                        "sections": [
+                          {
+                            "title": "Prefere ser atendido agora? ",
+                            "rows": [
+                              {
+                                "title": "🛎⏱",
+                                "description": "Clique para ser atendido agora ou em até 30 minutos!",
+                                "rowId": "2"
+                              }
+                            ]
+                          }
+                        ],
+                        "footerText": ""
+                      }
+                    }
+                  },
+                  "description": "Clique para ser atendido agora ou em até 30 minutos!"
+                }
+              },
+              "contextInfo": {
+                "stanzaId": "3EB0D587DAB9164190A147F7581593897BFB9AC2",
+                "participant": "556182902828@s.whatsapp.net",
+                "quotedMessage": {
+                  "listMessage": {
+                    "title": "Prefere ser atendido agora? 🤔",
+                    "description": "Clique no botão abaixo! 👇🏼",
+                    "buttonText": "ATENDIMENTO IMEDIATO ",
+                    "listType": "SINGLE_SELECT",
+                    "sections": [
+                      {
+                        "title": "Prefere ser atendido agora? ",
+                        "rows": [
+                          {
+                            "title": "🛎⏱",
+                            "description": "Clique para ser atendido agora ou em até 30 minutos!",
+                            "rowId": "2"
+                          }
+                        ]
+                      }
+                    ],
+                    "footerText": ""
+                  }
+                }
+              },
+              "messageType": "listResponseMessage",
+              "messageTimestamp": 1758539872,
+              "instanceId": "5c2350f3-9c18-4dea-8a8b-26ab07607d14",
+              "source": "ios",
+              "chatwootMessageId": 95068,
+              "chatwootInboxId": 4,
+              "chatwootConversationId": 1548
+            },
+            "destination": "https://n8n.digiyou.com.br/webhook/NHDWPP",
+            "date_time": "2025-09-22T08:17:53.006Z",
+            "sender": "556182902828@s.whatsapp.net",
+            "server_url": "https://wppconnect.digiyou.com.br",
+            "apikey": "1D8855FC3AAD-40AD-8020-FCACB073EFE0"
+          },
+          "webhookUrl": "https://n8n.digiyou.com.br/webhook/NHDWPP",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "CONSULTA JID BD  - ATEDIMENTO IMEDIATO": {
+      "main": [
+        [
+          {
+            "node": "BUSCA DADOS PEDIDO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BUSCA DADOS PEDIDO": {
+      "main": [
+        [
+          {
+            "node": "Switch4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch4": {
+      "main": [
+        [
+          {
+            "node": "Envia atendimento imediato grupo NHD",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Envia atendimento imediato grupo NHD",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PROTOCOLO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Envia atendimento imediato grupo NHD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ARMAZENA PROTOCOLO BD": {
+      "main": [
+        [
+          {
+            "node": "Envia atendimento imediato grupo CCN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PROTOCOLO": {
+      "main": [
+        [
+          {
+            "node": "ARMAZENA PROTOCOLO BD",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Envia protocolo falhou grupo NHD2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "CONSULTA JID BD  - ATEDIMENTO IMEDIATO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "84963402-ca09-4926-a04e-ffd810fcae81",
+  "meta": {
+    "instanceId": "a4e6e89e9165353daaf549e4be688003560f694fbfe7fdab27a7bc8f66d6a538"
+  },
+  "id": "AQR3Lkpcj9tH8i85",
+  "tags": []
+}

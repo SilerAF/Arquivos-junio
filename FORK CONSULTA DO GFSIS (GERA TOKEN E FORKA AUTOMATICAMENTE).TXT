@@ -1,0 +1,153 @@
+//ISSO é usado para a ia nao precisar gerar o token e depois consultar, é um fork meu que ja faz tudo.  
+
+const express = require('express');
+const axios = require('axios');
+const bodyParser = require('body-parser');
+
+const app = express();
+const PORT = process.env.PORT || 4020;
+
+app.use(bodyParser.json());
+
+function logStart(step, url) {
+  console.log('================ REQUISIÇÃO =================');
+  console.log('STEP:', step);
+  console.log('URL:', url);
+}
+
+function logEnd(step, status, data) {
+  console.log('STATUS:', status);
+  if (status >= 400) {
+    console.log('ERRO RESPONSE:', JSON.stringify(data));
+  }
+  console.log('============================================');
+}
+
+function normalize(v) {
+  return typeof v === 'string'
+    ? v.replace(/\D/g, '') // remove tudo que não for número
+    : v;
+}
+
+app.post('/cliente-renovacao', async (req, res) => {
+  let { cpf, cnpj, username, password, subdomain } = req.body;
+
+  if (!cpf && !cnpj) {
+    return res.status(400).json({ error: 'Informe CPF ou CNPJ' });
+  }
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Informe usuário e senha' });
+  }
+  if (!subdomain) {
+    return res.status(400).json({ error: 'Informe o subdomínio' });
+  }
+
+  cpf = normalize(cpf);
+  cnpj = normalize(cnpj);
+
+  const docKey = cpf ? 'cpf' : 'cnpj';
+  const docValue = cpf || cnpj;
+
+  try {
+    const baseUrl = `https://${subdomain}.gfsis.com.br/gestaofacil/rest`;
+
+    // ========= AUTH =========
+    const authUrl = `${baseUrl}/auth`;
+    logStart('AUTH', authUrl);
+
+    const authResponse = await axios.post(
+      authUrl,
+      {},
+      {
+        auth: { username, password },
+        headers: { 'Content-Type': 'application/json' },
+        validateStatus: () => true
+      }
+    );
+
+    logEnd('AUTH', authResponse.status, authResponse.data);
+
+    if (!authResponse.data?.accessToken) {
+      return res.status(authResponse.status).send({
+        step: 'AUTH',
+        response: authResponse.data
+      });
+    }
+
+    const headers = {
+      Authorization: `Bearer ${authResponse.data.accessToken}`,
+      Accept: 'application/json'
+    };
+
+    // ========= CONSULTA CLIENTE =========
+    const clienteUrl =
+      `${baseUrl}/ConsultaCliente?${docKey}=${docValue}`;
+
+    logStart('ConsultaCliente', clienteUrl);
+
+    const clienteResponse = await axios.get(clienteUrl, {
+      headers,
+      validateStatus: () => true
+    });
+
+    logEnd(
+      'ConsultaCliente',
+      clienteResponse.status,
+      clienteResponse.data
+    );
+
+    if (clienteResponse.status >= 400) {
+      return res.status(clienteResponse.status).send({
+        step: 'ConsultaCliente',
+        url: clienteUrl,
+        response: clienteResponse.data
+      });
+    }
+
+    // ========= ÚLTIMO PEDIDO =========
+    const pedidoUrl =
+      `${baseUrl}/ConsultaUltimoPedidoCliente?${docKey}=${docValue}`;
+
+    logStart('ConsultaUltimoPedidoCliente', pedidoUrl);
+
+    const pedidoResponse = await axios.get(pedidoUrl, {
+      headers,
+      validateStatus: () => true
+    });
+
+    logEnd(
+      'ConsultaUltimoPedidoCliente',
+      pedidoResponse.status,
+      pedidoResponse.data
+    );
+
+    if (pedidoResponse.status >= 400) {
+      return res.status(pedidoResponse.status).send({
+        step: 'ConsultaUltimoPedidoCliente',
+        url: pedidoUrl,
+        response: pedidoResponse.data
+      });
+    }
+
+    return res.status(200).send({
+      cliente: clienteResponse.data,
+      ultimoPedido: pedidoResponse.data
+    });
+
+  } catch (err) {
+    console.log('🔥 ERRO NÃO TRATADO:', err.message);
+
+    if (err.response) {
+      return res.status(err.response.status).send({
+        step: 'UNHANDLED',
+        response: err.response.data
+      });
+    }
+
+    return res.status(500).send(err.message);
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
+});

@@ -1,0 +1,94 @@
+const express = require('express');
+const { chromium } = require('playwright');
+const cheerio = require('cheerio');
+
+const app = express();
+app.use(express.json());
+
+const API_KEY = '0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4';
+
+// Middleware de autenticação
+app.use((req, res, next) => {
+  const apiKey = req.headers['x-api-key'];
+  if (apiKey !== API_KEY) {
+    return res.status(403).json({ error: 'Unauthorized - Invalid API Key' });
+  }
+  next();
+});
+
+function extractVariableValue(html) {
+  const $ = cheerio.load(html);
+  let variableValue;
+
+  $('#tabelaResultados tbody tr').each(function () {
+    const $creditoLink = $(this).find('td div a[href*="PagamentoCartao"]');
+    const $qrCodePixLink = $(this).find('td div a[href*="QrCodePix"]');
+    const $boletoLink = $(this).find('td div a[href*="invoices"]');
+
+    if ($creditoLink.length > 0) {
+      variableValue = $creditoLink.attr('href');
+      return false;
+    } else if ($qrCodePixLink.length > 0) {
+      variableValue = $qrCodePixLink.attr('href');
+      return false;
+    } else if ($boletoLink.length > 0) {
+      variableValue = $boletoLink.attr('href');
+      return false;
+    }
+  });
+
+  return variableValue;
+}
+
+app.post('/api/buscar-pagamento', async (req, res) => {
+  const { subdominio, usuario, senha, idPedido } = req.body;
+
+  if (!subdominio || !usuario || !senha || !idPedido) {
+    return res.status(400).json({ error: 'Todos os campos são obrigatórios!' });
+  }
+
+  const baseUrl = `https://${subdominio}.gfsis.com.br`;
+  const url = `${baseUrl}/gestaofacil/login/faturamento/crud/PedidoVenda?ACAO=listagem`;
+
+  let browser;
+
+  try {
+    browser = await chromium.launch();
+    const page = await browser.newPage();
+    await page.goto(url);
+
+    await page.getByPlaceholder('login do usuário').fill(usuario);
+    await page.getByPlaceholder('SENHA').fill(senha);
+    await page.getByRole('button', { name: 'ENTRAR' }).click();
+    await page.locator('input[name="dataInicio"]').fill('01/01/2020');
+    await page.getByRole('textbox', { name: 'Identificador' }).fill(idPedido);
+    await page.getByRole('button', { name: '  Pesquisar' }).click();
+
+    await page.waitForSelector('#tabelaResultados tbody tr');
+
+    const html = await page.content();
+    const relativeLink = extractVariableValue(html);
+
+    if (relativeLink) {
+      if (relativeLink.includes('invoices')) {
+        return res.json({ linkPagamento: relativeLink });
+      }
+      const fullLink = `${baseUrl}${relativeLink}`;
+      return res.json({ linkPagamento: fullLink });
+    } else {
+      return res.status(404).json({ error: 'Link de pagamento não encontrado!' });
+    }
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: 'Erro interno do servidor.' });
+  } finally {
+    if (browser) {
+      await browser.close();
+    }
+  }
+});
+
+const port = 4003;
+app.listen(port, () => {
+  console.log(`Servidor rodando na porta ${port}`);
+});

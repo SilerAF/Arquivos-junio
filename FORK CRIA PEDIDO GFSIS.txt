@@ -1,0 +1,97 @@
+//FORK PARA NAO PRECISAR GERAR O TOKEN AO CRIAR PEDIDO, JA GERA AUTOMATICO E USA PRA CRIAR O PEDIDO.
+
+const express = require('express');
+const axios = require('axios');
+const bodyParser = require('body-parser');
+
+const app = express();
+const PORT = process.env.PORT || 4021;
+
+app.use(bodyParser.json());
+
+app.post('/criar-pedido', async (req, res) => {
+  const bodyPedido = req.body;
+  const { subdomain, username, password } = req.query;
+
+  console.log('=== NOVA REQUISIÇÃO ===');
+  console.log('Query Params:', { subdomain, username, password: password ? '*****' : undefined });
+  console.log('Body Pedido:', bodyPedido);
+
+  if (!subdomain || !username || !password) {
+    console.error('Erro: parâmetros obrigatórios ausentes');
+    return res.status(400).json({
+      error: 'Parâmetros obrigatórios: subdomain, username e password'
+    });
+  }
+
+  try {
+    const baseUrl = `https://${subdomain}.gfsis.com.br/gestaofacil/rest`;
+    console.log('Base URL:', baseUrl);
+
+    // 1. Autenticação para obter o token usando Basic Auth manual
+    console.log('Enviando requisição de autenticação...');
+    const authResponse = await axios.post(
+      `${baseUrl}/auth`,
+      {},
+      {
+        headers: {
+          Authorization: 'Basic ' + Buffer.from(`${username}:${password}`).toString('base64')
+        },
+        timeout: 300000, // 5 minutos
+        validateStatus: () => true
+      }
+    );
+
+    console.log('Resposta de autenticação recebida:', authResponse.status, authResponse.data);
+
+    const token = authResponse.data?.accessToken;
+    if (!token) throw new Error('Token não recebido');
+
+    console.log('Token recebido:', token);
+
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/json'
+    };
+
+    // 2. Enviar o body do pedido diretamente
+    console.log('Enviando requisição do pedido...',bodyPedido);
+    const pedidoResponse = await axios.post(
+      `${baseUrl}/CriaPedidoVendaLTS`,
+      bodyPedido,
+      {
+        headers,
+        timeout: 300000, // 5 minutos também aqui
+        validateStatus: () => true
+      }
+    );
+
+    console.log('Resposta do pedido recebida:', pedidoResponse.status, pedidoResponse.data);
+
+    // 3. Retorna exatamente a resposta do DigiYou
+    return res.status(pedidoResponse.status).send(pedidoResponse.data);
+
+  } catch (error) {
+    if (error.code === 'ECONNABORTED') {
+      console.error('Timeout atingido na criação do pedido');
+      return res.status(504).json({ error: 'Timeout atingido, verifique se o pedido foi criado' });
+    }
+
+    if (error.response) {
+      console.error('Erro na requisição DigiYou:', error.response.status, error.response.data);
+      return res
+        .status(error.response.status)
+        .send(error.response.data);
+    }
+
+    console.error('Erro interno:', error.message);
+    return res.status(500).send(error.message);
+  }
+});
+
+const server = app.listen(PORT, () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
+});
+
+// aumenta o timeout do servidor para 10 minutos
+server.timeout = 600000;

@@ -1,0 +1,391 @@
+{
+  "name": "[AUX][NHD]ENVIA MANUAIS DE INSTALAÇÃO",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Start').item.json.body_data_key_remoteJid }}",
+        "messageText": "=*CERTIFICADO APROVADO* ✅\n\n*Como emitir o Certificado Digital?* 👇🏼\n\n_Resumidamente..._\n\n*Acesse o link abaixo:*\n🖥️ *NO COMPUTADOR*\nhttps://mp.syngularid.com.br/protocolo/emissao \n\n1️⃣ Insira o *Protocolo e CPF*\n2️⃣ Digite o *Código de Emissão*\n3️⃣ Assine o *Termo de Titularidade*\n4️⃣ Defina uma *Senha*\n\n⚠️ NÃO ESQUEÇA A SENHA!",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2800,
+        1680
+      ],
+      "id": "43390091-4931-4e26-91fc-921dd66e485a",
+      "name": "SYNGULAR INSTRUÇOES",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Start').item.json.body_data_key_remoteJid }}",
+        "messageText": "Em alguns instantes você receberá as instruções de emissão do seu certificado digital por e-mail. Basta encaminhar o e-mail para a sua contabilidade.\n\n*Precisa resolver de forma mais rápida?* 🤔👇🏼  \n\nNos envie o contato da sua contabilidade que nós falaremos com o(a) responsável agora mesmo, para auxiliar no processo de emissão do seu certificado digital 👍🏼",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2800,
+        1488
+      ],
+      "id": "5eafe5db-422b-4f40-9a13-30113eb392a7",
+      "name": "COPY CONTABILIDADE",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Start').item.json.body_data_message_listResponseMessage_singleSelectReply_selectedRowId }}",
+                    "rightValue": "100",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "01ea691b-e1b9-4dcf-a96c-fdd943177c26"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "BRY CONTABILIDADE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d584a4bb-9c88-4b09-8173-8b19abc40705",
+                    "leftValue": "={{ $('Start').item.json.body_data_message_listResponseMessage_singleSelectReply_selectedRowId }}",
+                    "rightValue": "101",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "BRY CLIENTE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9251e82c-cc2a-4516-8bbb-488016dfce1f",
+                    "leftValue": "={{ $('Start').item.json.body_data_message_listResponseMessage_singleSelectReply_selectedRowId }}",
+                    "rightValue": "200",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SOLUTI CONTABILIDADE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dbbe7d6b-751e-431e-9ed1-ab759f5d16b6",
+                    "leftValue": "={{ $('Start').item.json.body_data_message_listResponseMessage_singleSelectReply_selectedRowId }}",
+                    "rightValue": "201",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SOLUTI CLIENTE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8e32aa1c-8de7-4989-ae3c-aea7ab26f1ef",
+                    "leftValue": "={{ $('Start').item.json.body_data_message_listResponseMessage_singleSelectReply_selectedRowId }}",
+                    "rightValue": "300",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SERPRO CONTABILIDADE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "eadd18f7-1725-432b-a0e5-b628ea788c7b",
+                    "leftValue": "={{ $('Start').item.json.body_data_message_listResponseMessage_singleSelectReply_selectedRowId }}",
+                    "rightValue": "301",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SERPRO CLIENTE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -3024,
+        1376
+      ],
+      "id": "8dc59ebb-6f98-4088-84de-1d3a79e11b4e",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Start').item.json.body_data_key_remoteJid }}",
+        "messageText": "=*Como emitir o Certificado Digital?* 👇🏼\n\n_Resumidamente..._\n\nBaixe o *INSTALADOR SERPRO:*\n🖥️ *NO COMPUTADOR*\n🔗 https://certificados.serpro.gov.br/instalador/\n\n1️⃣ Digite CPF e DATA DE NASCIMENTO do TITULAR\n2️⃣ Insira o CÓDIGO DE INSTALAÇÃO\n3️⃣ Defina um PIN (SENHA)\n\n_Caso prefira..._\n\n📄🎬 *MANUAL EM PDF E VÍDEO:*\n👉🏼 https://nahoradigital.com.br/emissao-a1-serpro-passo-a-passo/\n\n*Que Deus Abençoe a sua Jornada!* 🙏🏼",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2800,
+        1296
+      ],
+      "id": "8002ee17-dc3a-472b-8ee7-4e19a2d57692",
+      "name": "INSTALACAO SERPRO",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Start').item.json.body_data_key_remoteJid }}",
+        "messageText": "=*Como emitir o Certificado Digital?* 👇🏼\n\n_Resumidamente..._\n\n*Acesse o link abaixo:*\n🖥️ *NO COMPUTADOR*\nhttps://emissao-online.soluti.com.br/issue/plugin \n\n1️⃣ Insira o *Usuário* e *Senha de Emissão*\n2️⃣ Baixe o *Plugin* (se necessário)\n3️⃣ Insira a *Senha de Emissão*\nou Crie uma *Nova Senha*\n4️⃣ *Baixe* o Certificado\n\n_Caso prefira..._\n\n📄 *MANUAL EM PDF:*\n👉🏼 https://nahoradigital.com.br/certificado-digital/como-instalar-certificado-a1-soluti/\n\n*Que Deus Abençoe a sua Jornada!* 🙏🏼",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2800,
+        1104
+      ],
+      "id": "b98852f2-b2b4-4e61-8d73-a45ef6085d58",
+      "name": "INSTALACAO SOLUTI",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Start').item.json.body_data_key_remoteJid }}",
+        "messageText": "=📜 *DÚVIDAS FREQUENTES:*\n\n👉🏼 *USUÁRIO:*\nSequência composta por letras e números.\nDisponível no *E-mail* de Aprovação\nE no *Documento Reservado.*\n\n👉🏼 *SENHA DE EMISSÃO:*\nGerada pelo sistema\nno momento da videoconferência.\n\n🚨 *NÃO ESQUEÇA A SENHA!*\n🚨 Anote ou tire um print da tela!",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2576,
+        1104
+      ],
+      "id": "b1121453-91d7-4d19-9f50-52225b2898aa",
+      "name": "INSTALACAO SOLUTI 2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "body_data_message_listResponseMessage_singleSelectReply_selectedRowId",
+              "type": "any"
+            },
+            {
+              "name": "body_data_key_remoteJid",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "8f853e48-d2ee-4563-b3e8-cd7b759dad80",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -3232,
+        1376
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "COPY CONTABILIDADE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SYNGULAR INSTRUÇOES",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "COPY CONTABILIDADE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "INSTALACAO SOLUTI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "COPY CONTABILIDADE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "INSTALACAO SERPRO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "INSTALACAO SOLUTI": {
+      "main": [
+        [
+          {
+            "node": "INSTALACAO SOLUTI 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "07d5c6a8-083d-4c95-8b64-6d6921a1722b",
+  "meta": {
+    "instanceId": "a4e6e89e9165353daaf549e4be688003560f694fbfe7fdab27a7bc8f66d6a538"
+  },
+  "id": "9J0ZPBwW5ZVy3crG",
+  "tags": []
+}

@@ -1,0 +1,117 @@
+const express = require('express');
+const { chromium } = require('playwright');
+const XLSX = require('xlsx');
+const os = require('os');
+const path = require('path');
+const fs = require('fs').promises;
+
+const app = express();
+app.use(express.json());
+
+const API_KEY = "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4";
+
+app.use((req, res, next) => {
+  const apiKey = req.headers['x-api-key'];
+  if (apiKey !== API_KEY) {
+    return res.status(403).json({ error: "Acesso negado. API Key inválida." });
+  }
+  next();
+});
+
+app.post('/webhook', async (req, res) => {
+  let browser;
+  let tempFilePath;
+  try {
+    const { subdomain, usuario, senha } = req.body;
+    if (!subdomain || !usuario || !senha) {
+      return res.status(400).json({ error: "Parâmetros ausentes: subdomain, usuario, senha são obrigatórios." });
+    }
+
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({ acceptDownloads: true });
+    const page = await context.newPage();
+
+    await page.goto(`https://${subdomain}.gfsis.com.br/gestaofacil/login/agenda/crud/Agendamento?ACAO=listagem`);
+    await page.getByPlaceholder('login do usuário').fill(usuario);
+    await page.getByPlaceholder('SENHA').fill(senha);
+    await page.getByRole('button', { name: 'ENTRAR' }).click();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: '  Gerar excel' }).click();
+    const download = await downloadPromise;
+
+    const fileName = download.suggestedFilename();
+    tempFilePath = path.join(os.tmpdir(), fileName);
+    await download.saveAs(tempFilePath);
+
+    const workbook = XLSX.readFile(tempFilePath);
+    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+    let jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+    // Converter datas numéricas do Excel para DD/MM/YYYY (MANTIDO CONFORME SOLICITADO)
+    jsonData.forEach(item => {
+      if (typeof item.Data === 'number') {
+        const serial = item.Data;
+        const utcDays = Math.floor(serial - 25569);
+        const utcMs = (serial - 25569 - utcDays) * 86400000;
+        const date = new Date(utcDays * 86400000 + utcMs);
+        let day = date.getUTCDate();
+        let month = date.getUTCMonth();
+
+        if (day <= 12) {
+          [day, month] = [month+1, day+1];
+        }
+        else {
+          month += 1;
+          day +=1;
+        }
+
+        const formattedDay = String(day).padStart(2, '0');
+        const formattedMonth = String(month).padStart(2, '0');
+        item.Data = `${formattedDay}/${formattedMonth}/${date.getUTCFullYear()}`;
+      }
+    });
+
+    // Filtrar linhas vazias para resolver duplicação
+    jsonData = jsonData.filter(row => {
+      return Object.values(row).some(val =>
+        val !== null && val !== undefined && val !== ''
+      );
+    });
+
+    // Coletar protocoloSOLUTI
+    await page.goto(`https://${subdomain}.gfsis.com.br/gestaofacil/login/agenda/crud/Agendamento?ACAO=listagem`);
+    await page.waitForSelector('#tabelaResultados');
+
+    const rows = await page.$$('#tabelaResultados tbody tr');
+
+    for (let i = 0; i < rows.length; i++) {
+      const firstCell = await rows[i].$('td:first-child');
+      if (firstCell) {
+        const text = (await firstCell.textContent())?.trim() || '';
+        if (jsonData[i]) {
+          jsonData[i].protocoloSOLUTI = text;
+        }
+      }
+    }
+
+    res.json(jsonData);
+  } catch (error) {
+    console.error('Erro durante a automação:', error);
+    res.status(500).json({ error: 'Erro durante a execução do webhook.' });
+  } finally {
+    if (browser) await browser.close();
+    if (tempFilePath) {
+      try {
+        await fs.unlink(tempFilePath);
+      } catch (err) {
+        console.error('Erro ao deletar arquivo temporário:', err);
+      }
+    }
+  }
+});
+
+const PORT = 4001;
+app.listen(PORT, () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
+});

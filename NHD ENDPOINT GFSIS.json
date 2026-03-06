@@ -1,0 +1,2948 @@
+{
+  "name": "NHD ENDPOINT GFSIS",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "instanceName": "NA HORA DIGITAL",
+        "numbers": "={{ $item(\"0\").$node[\"SEPARA TELEFONE COMERCIAL\"].json[\"Telefone\"] }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        192,
+        1408
+      ],
+      "id": "0d58ba95-34e9-4e59-a375-c7fec3ee207e",
+      "name": "2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "instanceName": "NA HORA DIGITAL",
+        "numbers": "={{ $('SEPARA TELEFONE').item.json.Telefone }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        1904
+      ],
+      "id": "02685bad-c3ea-49df-a4db-99796a9cdcae",
+      "name": "3",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "endpointGFSISNHD",
+        "options": {}
+      },
+      "id": "25c0e8b6-37d4-493c-ab67-932125d0baef",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        -2480,
+        1680
+      ],
+      "webhookId": "157b59ef-7a15-43dc-a895-817ee20d6427"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://nahoradigital.gfsis.com.br/gestaofacil/rest/auth",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "0649b323-428c-49ab-8aae-0a980d59bdd6",
+      "name": "GERA TOKEN GFSIS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        -1360,
+        1280
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "2IZtJCogpw8OMVxK",
+          "name": "NHD GFSIS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://nahoradigital.gfsis.com.br/gestaofacil/rest/ConsultaCliente?{{ $('Webhook').item.json.body.cpfCnpjCliente.replace(/\\D/g, \"\").length() >= 14 ? 'cnpj':'cpf' }}={{ $('Webhook').item.json.body.cpfCnpjCliente.replace(/\\D/g, \"\")}}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "=Bearer {{ $item(\"0\").$node[\"GERA TOKEN GFSIS\"].json[\"accessToken\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1136,
+        1280
+      ],
+      "id": "db2ec88b-9224-4224-9d0b-eadc073e4f09",
+      "name": "BUSCA PEDIDO CLIENTE"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "dados",
+          "mode": "list",
+          "cachedResultName": "dados"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "Identificador",
+        "valueToMatchOn": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"idPedido\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "Data",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"data\"] }}"
+            },
+            {
+              "column": "Situação",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"status\"] }}"
+            },
+            {
+              "column": "Vendedor",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"vendedor\"] }}"
+            },
+            {
+              "column": "Nome",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"cliente\"][\"nome\"] }}"
+            },
+            {
+              "column": "CPF/CNPJ",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"cpfCnpj\"] }}"
+            },
+            {
+              "column": "E-mail",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"emailCliente\"] }}"
+            },
+            {
+              "column": "Telefone",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"telefoneCliente\"] }}"
+            },
+            {
+              "column": "Indicação",
+              "value": "={{ $('Webhook').item.json.body.indicacao }}"
+            },
+            {
+              "column": "Valor Total Nota",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"valorNota\"] }}"
+            },
+            {
+              "column": "Itens do pedido de venda",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"produto\"] }}"
+            },
+            {
+              "column": "Formas de pagamento do pedido de venda",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"formaPagamento\"] }}"
+            },
+            {
+              "column": "Tipo_Atendimento",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"atendimentoTipo\"] }}"
+            },
+            {
+              "column": "Autoridade_Certificadora",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"autoridadeCertificadora\"] }}"
+            },
+            {
+              "column": "Vendedor responsável",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"pedido\"][\"vendedor\"] }}"
+            },
+            {
+              "column": "Informações de contato do cliente",
+              "value": "={{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"cliente\"][\"nome\"] }}, {{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"cliente\"][\"email\"] }}, {{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"cliente\"][\"telefone\"] }}, {{ $item(\"0\").$node[\"AJUSTA INFORMAÇÕES\"].json[\"PedidoInfo\"][\"cliente\"][\"endereco\"] }}"
+            },
+            {
+              "column": "cpfRepresentante",
+              "value": "={{ $item(\"0\").$node[\"BUSCA PEDIDO CLIENTE\"].json[\"representante\"][\"cpf\"].replace(/\\D/g, \"\") }}"
+            },
+            {
+              "column": "Unidade original",
+              "value": "={{ $('Webhook').item.json.body.unidadeOriginal }}"
+            },
+            {
+              "column": "faturar_terceiro",
+              "value": "={{ $item(\"0\").$node[\"Busca informações pedido e cliente\"].json[\"faturarTerceiroChecked\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a6d39330-a0e1-4d09-8f01-4444af0d1ae0",
+      "name": "MySQL",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.2,
+      "position": [
+        -256,
+        1152
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractPhoneNumbers(input) {\n    const phoneNumbers = input\n        .split('|')\n        .map(item => item.split(':').map(part => part.trim()))\n        .filter(parts => parts.length > 1)\n        .map(parts => ({ type: parts[0], number: parts[1] }));\n\n    // Priorizar número com o prefixo \"Celular\"\n    const celular = phoneNumbers.find(phone => phone.type.toLowerCase().includes('comercial'));\n    \n    // Retornar o número \"Celular\" se existir, caso contrário, o primeiro número disponível\n    return celular ? celular.number : (phoneNumbers[0]?.number || null);\n}\n\nfunction formatPhoneNumber(input, addNine = true) {\n    var formattedNumber = input.replace(/\\D/g, '');\n    if (formattedNumber.startsWith('0')) {\n        formattedNumber = formattedNumber.slice(1);\n    }\n    numDigits = formattedNumber.length;\n    if (numDigits === 13) {\n        formattedNumber = formattedNumber.slice(2, 4) + (addNine ? '9' : '') + formattedNumber.slice(5);\n    }\n    else if (numDigits === 12) {\n        formattedNumber = formattedNumber.slice(2);\n    }\n    else if (numDigits === 11) {\n        formattedNumber = formattedNumber.slice(0, 2) + (addNine ? '9' : '') + formattedNumber.slice(3);\n    } \n    else if (numDigits === 10 && addNine) {\n        formattedNumber = formattedNumber.slice(0, 2) + '9' + formattedNumber.slice(2);\n    }\n    else if (numDigits === 9) {\n        formattedNumber = '61' + formattedNumber.slice(1);\n    } \n    else if (numDigits === 8) {\n        formattedNumber = '61' + (addNine ? '9' : '') + formattedNumber;\n    }\n    return '+55' + formattedNumber;\n}\n\nconst input = $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"telefoneCliente\"];\nconst telefoneExtraido = extractPhoneNumbers(input);\nconst telefoneFormatado = formatPhoneNumber(telefoneExtraido, true);\nconst telefoneFormatadoSem9 = formatPhoneNumber(telefoneExtraido, false);\n\nreturn {\n  \"Telefone\": telefoneFormatado,\n  \"TelefoneSem9\": telefoneFormatadoSem9\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        1152
+      ],
+      "id": "c75e2001-af37-453e-bf80-02bc8fab1c94",
+      "name": "SEPARA TELEFONE COMERCIAL"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://168.138.249.20:4000/buscaPedido",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "subdominio",
+              "value": "nahoradigital"
+            },
+            {
+              "name": "usuario",
+              "value": "MATEUS-INTEGRACAO"
+            },
+            {
+              "name": "senha",
+              "value": "12345"
+            },
+            {
+              "name": "id",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"identificador\"] + 1 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dcb9686c-5e4e-4c9d-86ab-443c1e8db0ab",
+      "name": "Busca informações pedido e cliente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -912,
+        1200
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cpfCnpj = $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"cpfCnpjCliente\"].replace(/\\D/g, '');\n\nlet cpf = '';\nlet cnpj = '';\n\n// Check the length of the cleaned cpfCnpj string\nif (cpfCnpj.length === 11) {\n  cpf = cpfCnpj; // CPF has 11 digits\n} else if (cpfCnpj.length === 14) {\n  cnpj = cpfCnpj; // CNPJ has 14 digits\n} else {\n  // Handle invalid cases (optional)\n  console.error('Invalid CPF/CNPJ length:', cpfCnpj);\n}\n\nreturn { cpf, cnpj };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        1280
+      ],
+      "id": "ead3a536-8ab8-4e96-888e-2fbc15fb75a3",
+      "name": "SEPARA CPF CNPJ"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Supondo que você esteja no ambiente do n8n e possa acessar os dados diretamente pelos caminhos fornecidos:\n\n// Primeiro JSON (informações do pedido e cliente)\nlet pedido1 = $node[\"Busca informações pedido e cliente\"].json;\nlet enderecoDiv1 = pedido1.enderecoDiv.split('\\n');\nlet clienteInfo1 = enderecoDiv1[enderecoDiv1.length - 1].trim();\nlet telefone1 = clienteInfo1.split(' - ')[0].replace('Tel: ', '');\nlet email1 = clienteInfo1.split(' - ')[1];\nlet cpfrepLegal =   $item(\"0\").$node[\"BUSCA PEDIDO CLIENTE\"].json[\"cpf\"]\n\n// Segundo JSON (informações do cliente)\nlet pedido2 = $node[\"Webhook\"].json;\nlet telefone2 = $item(\"0\").$node[\"SEPARA TELEFONE COMERCIAL\"].json[\"telefone\"]\nlet email2 = pedido2.body.emailCliente;\n\n// Construir o JSON final combinando informações do cliente e do pedido\nlet jsonFinal = {\n  \"cliente\": {\n    \"nome\": pedido2.body.nomeCliente,\n    \"email\": email2,\n    \"telefone\": telefone2,\n    \"endereco\": pedido2.body.enderecoCliente,\n    \"cpfRepLegal\": cpfrepLegal\n  },\n  \"pedido\": {\n      \"idPedido\": pedido2.body.identificador,\n      \"produto\": pedido2.body.nomeProduto,\n      \"cpfCnpj\": pedido2.body[\"cpfCnpjCliente\"],\n      \"autoridadeCertificadora\": pedido1.autoridadeCertificadora,\n      \"data\": pedido2.body.dataAtualizacao,\n      \"vendedor\": pedido2.body.nomeVendedor,\n      \"status\": pedido2.body.status,\n      \"formaPagamento\":  $item(\"0\").$node[\"Busca informações pedido e cliente\"].json[\"formaPagamento\"],\n      \"valorNota\": pedido1.valorNota,\n      \"atendimentoTipo\": pedido1.atendimentoTipo,\n      \"indicacao\": pedido1.indicacao\n  }\n};\n\n// Exibir o JSON final\nreturn {\"PedidoInfo\":jsonFinal}\n"
+      },
+      "id": "6c5b064e-23f3-4087-8b59-ba8a04a3373a",
+      "name": "AJUSTA INFORMAÇÕES",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"status\"] }}",
+                    "rightValue": "CRIADO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "913a1d02-0c0b-4da9-ad39-9f86c6277a66"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CRIADO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "448c7aa7-cd0a-4bcd-9020-18d891c864e5",
+                    "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"status\"] }}",
+                    "rightValue": "APROVADO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "APROVADO"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -2016,
+        1376
+      ],
+      "id": "ed3ea7ac-332b-482c-9776-3c3f8e80b48a",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE COMERCIAL\"].json[\"Telefone\"] }}",
+        "messageText": "Prefere ser atendido(a) agora? 🤔 \n\nNos avise, caso precise de atendimento imediato...",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        3072,
+        1488
+      ],
+      "id": "5eff3054-d1b2-4ccc-b60d-fd65f530b62e",
+      "name": "ENVIA LISTA AGENDAMENTO",
+      "executeOnce": true,
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1520,
+        1280
+      ],
+      "id": "fda0a83d-87b4-4630-858c-9ad5466aa272",
+      "name": "Wait",
+      "webhookId": "8894bdd1-3e7c-46a3-96a7-1c4f29e796fe"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -688,
+        1376
+      ],
+      "id": "6b18aecf-dc93-4e05-b437-c08184383523",
+      "name": "Wait1",
+      "webhookId": "e08688e5-8928-4281-867c-f25dafc546dc"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://digiyou.com.br:4001/webhook",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "subdomain",
+              "value": "nahoradigital"
+            },
+            {
+              "name": "usuario",
+              "value": "MATEUS-INTEGRACAO"
+            },
+            {
+              "name": "senha",
+              "value": "12345"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -32,
+        1152
+      ],
+      "id": "3b87ee33-a981-48d3-9438-3df1098a4a31",
+      "name": "BUSCA AGENDAMENTOS NOVO"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c7b6ebcd-4199-4ccf-8792-1e52e19a39af",
+              "leftValue": "={{ $item(\"0\").$node[\"VERIFICA SE ESTÁ AGENDADO\"].json[\"existe\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        1152
+      ],
+      "id": "56e4a1ae-0453-4d6a-9923-6719999cd3c8",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "jsCode": "function pedidoExiste(array, identificador) {\n  return array.find(item => item[\"Pedido de venda\"] === identificador);\n}\n\n// Pega todos os itens de entrada\nconst allItems = $input.all();\n\n// Extrai o objeto `json` de cada item para formar um array puro de objetos\nconst pedidos = allItems.map(item => item.json);\n\n// Identificador que você quer verificar\nconst identificador =  $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"identificador\"] \n\n// Aplica a função\nconst pedido = pedidoExiste(pedidos, identificador);\n\n// Retorna no formato exigido pelo n8n\nreturn pedido ? [{ existe: true, pedido }] : [{ existe: false }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        1152
+      ],
+      "id": "21dee1ca-345c-4c53-9f63-c114438746e9",
+      "name": "VERIFICA SE ESTÁ AGENDADO"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE COMERCIAL\"].json[\"Telefone\"] }}",
+        "messageText": "=*Olá {{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"nomeCliente\"] }}!*\n\nConfirmamos a solicitação do seu certificado digital! ✅\n\n👉🏼 Sua videoconferência foi agendada para o dia {{ $item(\"0\").$node[\"VERIFICA SE ESTÁ AGENDADO\"].json[\"pedido\"][\"Data\"] }} às {{ $item(\"0\").$node[\"VERIFICA SE ESTÁ AGENDADO\"].json[\"pedido\"][\"Horário\"] }}.\n\nCaso deseje reagendar, escolha o melhor dia e horário no link abaixo: 👇🏼\n\nhttps://nahoradigital.gfsis.com.br/gestaofacil/publico/Agendamento?identificador={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"identificador\"] }}&videoconferencia=true&email={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"emailCliente\"] }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        2608,
+        832
+      ],
+      "id": "b70ee8cd-a8a2-40fa-9892-6245bad66d0d",
+      "name": "ENVIA AGENDA COPY REAGENDA",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE COMERCIAL\"].json[\"Telefone\"] }}",
+        "messageText": "=*Olá {{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"nomeCliente\"] }}!*\n\nConfirmamos a solicitação do seu certificado digital! ✅\n\n*PRÓXIMO PASSO:*\n👉🏼 *AGENDAMENTO* 🗓️\n\nEscolha o melhor dia/horário para sua videoconferência no link abaixo: 👇🏼\n\nhttps://nahoradigital.gfsis.com.br/gestaofacil/publico/Agendamento?identificador={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"identificador\"] }}&videoconferencia=true&email={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"emailCliente\"] }}\n\n_Obs: Caso precise reagendar, pode utilizar o mesmo link_",
+        "options_message": {
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        832,
+        992
+      ],
+      "id": "0b6ca19a-7c14-42f1-a991-24cbbd190ebc",
+      "name": "ENVIA AGENDA",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api-whatsapp.wascript.com.br/api/modificar-etiquetas/1736187086730-60ea7341359ace2f4e2e1c5f5aecda7f",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": [\n    \"{{ $item(\"0\").$node[\"2\"].json[\"data\"][\"0\"][\"jid\"].split(\"@\")[0]}}\"\n  ],\n  \"actions\": [\n    {\n      \"labelId\": \"13\",\n      \"type\": \"add\"\n    }\n  ]\n}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2832,
+        1152
+      ],
+      "id": "9f48538b-b9df-45cb-825f-8ea099563302",
+      "name": "ADICIONA LABEL AGENDAMENTO",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "function verificaHorarioFuncionamento() {\n  const agora = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });\n  const hora = new Date(agora).getHours();\n  const minutos = new Date(agora).getMinutes();\n\n  if (hora < 8 || (hora === 17 && minutos > 45) || hora > 17) {\n    throw new Error('Fora do horário de atendimento');\n  }\n\n  return { horario: agora, status: 'Dentro do horário de atendimento' };\n}\n\nconst resultado = verificaHorarioFuncionamento();\n\nreturn [\n  { json: { horario: resultado.horario } },\n  { json: { status: resultado.status } }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        1248
+      ],
+      "id": "38b5b6d1-ecf2-4e6f-9ea2-54a3ae732bcc",
+      "name": "Code",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "whatsapp_contact",
+          "mode": "list",
+          "cachedResultName": "whatsapp_contact"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "jid",
+        "valueToMatchOn": "={{ $item(\"0\").$node[\"busca id evolution\"].json[\"jid\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "pedido_id",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"identificador\"] }}"
+            },
+            {
+              "column": "email",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"emailCliente\"] }}"
+            },
+            {
+              "column": "nome",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"nomeCliente\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        1296,
+        1264
+      ],
+      "id": "eb80c10c-cd46-4e9b-be1d-6bbbe819e475",
+      "name": "ATUALIZA OU INSERE INFO TABELA DE TELEFONES",
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "whatsapp_contact",
+          "mode": "list",
+          "cachedResultName": "whatsapp_contact"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "jid",
+              "value": "={{ $item(\"0\").$node[\"busca id evolution\"].json[\"jid\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        1728,
+        1280
+      ],
+      "id": "1c7021ee-788b-4b5d-b502-e881a6bcb740",
+      "name": "MySQL1",
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "whatsapp_contact",
+          "mode": "list",
+          "cachedResultName": "whatsapp_contact"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "jid",
+        "valueToMatchOn": "={{ $item(\"0\").$node[\"busca id evolution\"].json[\"jid\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "pedido_id",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"identificador\"] }}"
+            },
+            {
+              "column": "email",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"emailCliente\"] }}"
+            },
+            {
+              "column": "nome",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"nomeCliente\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        2400,
+        832
+      ],
+      "id": "29ac6b58-231a-46ae-be1e-00b34513d558",
+      "name": "ATUALIZA OU INSERE INFO TABELA DE TELEFONES1",
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('busca ac do pedido').item.json.Autoridade_Certificadora }}",
+                    "rightValue": "SERPRO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4fda1b76-5a1a-403d-80bd-6015b099c825"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SERPRO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "18166029-9498-4d95-8ad8-7207cbf52873",
+                    "leftValue": "={{ $('busca ac do pedido').item.json.Autoridade_Certificadora }}",
+                    "rightValue": "SOLUTI",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SOLUTI"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9ca2f82d-dcc7-4946-bfee-dd8040efbd0b",
+                    "leftValue": "={{ $('busca ac do pedido').item.json.Autoridade_Certificadora }}",
+                    "rightValue": "BRY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SYNGULAR"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        864,
+        1808
+      ],
+      "id": "5ac3b333-6536-4c40-9335-7822e9572caf",
+      "name": "separa por ac"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "dados",
+          "mode": "list",
+          "cachedResultName": "dados"
+        },
+        "limit": 1,
+        "where": {
+          "values": [
+            {
+              "column": "Identificador",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"identificador\"] }}"
+            }
+          ]
+        },
+        "sort": {
+          "values": [
+            {
+              "column": "Identificador",
+              "direction": "DESC"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1744,
+        1584
+      ],
+      "id": "f7cc2dde-b941-45df-b69f-10bc3d54daec",
+      "name": "busca ac do pedido",
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"Telefone\"] }}",
+        "messageText": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"CertificadoAprovado\"] }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        1440
+      ],
+      "id": "73c81eaa-c446-44b0-9c16-463886bea833",
+      "name": "ENVIA MENSAGEM 1 APROVADO SERPRO",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractPhoneNumbers(input) {\n    const phoneNumbers = input\n        .split('|')\n        .map(item => item.split(':').map(part => part.trim()))\n        .filter(parts => parts.length > 1)\n        .map(parts => ({ type: parts[0], number: parts[1] }));\n\n    const celular = phoneNumbers.find(phone => phone.type.toLowerCase().includes('comercial'));\n    return celular ? celular.number : (phoneNumbers[0]?.number || null);\n}\n\nfunction formatPhoneNumber(input, addNine = true) {\n    let formattedNumber = input.replace(/\\D/g, '');\n    if (formattedNumber.startsWith('0')) {\n        formattedNumber = formattedNumber.slice(1);\n    }\n    const numDigits = formattedNumber.length;\n    \n    if (numDigits === 13) {\n        formattedNumber = formattedNumber.slice(2, 4) + (addNine ? '9' : '') + formattedNumber.slice(5);\n    }\n    else if (numDigits === 12) {\n        formattedNumber = formattedNumber.slice(2);\n    }\n    else if (numDigits === 11) {\n        formattedNumber = formattedNumber.slice(0, 2) + (addNine ? '9' : '') + formattedNumber.slice(3);\n    } \n    else if (numDigits === 10 && addNine) {\n        formattedNumber = formattedNumber.slice(0, 2) + '9' + formattedNumber.slice(2);\n    }\n    else if (numDigits === 9) {\n        formattedNumber = '61' + formattedNumber.slice(1);\n    } \n    else if (numDigits === 8) {\n        formattedNumber = '61' + (addNine ? '9' : '') + formattedNumber;\n    }\n    return '+55' + formattedNumber;\n}\n\nfunction formatCPF(cpf) {\n    return cpf.replace(/(\\d{3})(\\d{3})(\\d{3})(\\d{2})/, '$1.$2.$3-$4');\n}\n\nfunction formatCNPJ(cnpj) {\n    return cnpj.replace(/(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d{2})/, '$1.$2.$3/$4-$5');\n}\n\nconst input = $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"telefoneCliente\"];\nconst cpfcnpjPedido = $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"cpfCnpjCliente\"];\nconst nomeCliente = $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"nomeCliente\"];\nconst nomeProduto = $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"nomeProduto\"];\nconst ac = $item(\"0\").$node[\"busca ac do pedido\"].json[\"Autoridade_Certificadora\"];\n\nconst telefoneExtraido = extractPhoneNumbers(input);\nconst telefoneFormatado = formatPhoneNumber(telefoneExtraido, true);\nconst telefoneFormatadoSem9 = formatPhoneNumber(telefoneExtraido, false);\n\n// Lógica de verificação de CPF/CNPJ\nconst documento = cpfcnpjPedido.replace(/\\D/g, '');\nlet certificado = '';\n\nif (documento.length === 11) {\n    certificado = `*CERTIFICADO APROVADO* ✅\\n\\n*CPF:* ${formatCPF(documento)}`;\n} else if (documento.length === 14) {\n    certificado = `*CERTIFICADO APROVADO* ✅\\n\\n*CNPJ:* ${formatCNPJ(documento)}`;\n} else {\n    certificado = 'Documento inválido ou não informado.';\n}\n\n// Se não for BRY, adiciona a frase \"Liberado para emissão!\"\nif (ac !== \"BRY\" && documento.length >= 11) {\n    certificado += `\\n*Liberado para emissão!*`;\n}\n\nreturn {\n    \"Telefone\": telefoneFormatado,\n    \"TelefoneSem9\": telefoneFormatadoSem9,\n    \"CertificadoAprovado\": certificado\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1536,
+        1648
+      ],
+      "id": "f8f0ecf1-8a31-4dbd-bc7c-59d8ee36ae70",
+      "name": "SEPARA TELEFONE"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $item(\"0\").$node[\"EVOLUTION API\"].json[\"jid\"] }}.approveMessage.islocked",
+        "value": "true",
+        "expire": true,
+        "ttl": 86400
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        624,
+        1600
+      ],
+      "id": "e31edcd0-06e7-4eb5-822f-c07db453ca9a",
+      "name": "Redis",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "key": "={{ $item(\"0\").$node[\"EVOLUTION API\"].json[\"jid\"] }}.approveMessage.islocked",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        1584
+      ],
+      "id": "8e440c71-5cd8-40e3-8bff-50f354e30ddd",
+      "name": "Redis1",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ef1e281d-c330-4491-8d02-ae6fe763bcca",
+              "leftValue": "={{ $item(\"0\").$node[\"Busca informações pedido e cliente\"].json[\"formaPagamento\"] }}",
+              "rightValue": "CRÉDITO",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3056,
+        1152
+      ],
+      "id": "8be9e89a-4388-47ed-b13a-0c0390473f47",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://digiyou.com.br:4003/api/buscar-pagamento",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "subdominio",
+              "value": "nahoradigital"
+            },
+            {
+              "name": "usuario",
+              "value": "MATEUS-INTEGRACAO"
+            },
+            {
+              "name": "senha",
+              "value": "12345"
+            },
+            {
+              "name": "idPedido",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"identificador\"].toString() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3280,
+        1152
+      ],
+      "id": "af021a98-7a7e-4517-9119-6016611171a9",
+      "name": "Busca link pagamento"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"2\"].json[\"data\"][\"0\"][\"jid\"] }}",
+        "messageText": "=💳 PAGAMENTO CARTÃO\n\nCLIQUE no LINK abaixo e siga as instruções para pagamento:👇🏼\n\n{{ $item(\"0\").$node[\"Busca link pagamento\"].json[\"linkPagamento\"] }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        3488,
+        1152
+      ],
+      "id": "aebdd394-8d24-489f-ac6d-c1ba58655973",
+      "name": "Evolution API2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "acd6b073-b959-4b60-885e-d95d611813f5",
+              "leftValue": "={{ $json.propertyName }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        1600
+      ],
+      "id": "d4288d52-9570-4702-a237-96cee0fba71d",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "na hora digital",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "2",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "caio",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "3",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "lebew",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "4",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "luzitana",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "5",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "rede 3c",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "6",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "rw",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "7",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "thiago",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "8",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "truetech",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        1600
+      ],
+      "id": "4c99d437-5182-4446-9f63-a5fde2e5543d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "na hora digital",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "2",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "caio",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "3",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "lebew",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "4",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "luzitana",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "5",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "rede 3c",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "6",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "rw",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "7",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "thiago",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "8",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadeOriginal\"].toLowerCase() }}",
+              "rightValue": "truetech",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1360,
+        1600
+      ],
+      "id": "9f7d23fe-7740-4c62-939b-0e8a7789734f",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "content": "ADICIONAR PERNINHA DIGIYOU APROVAR PEDIDO\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        1664
+      ],
+      "id": "02e91f4a-2c00-452e-ab12-54f99e820bbc",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "=+556196222828",
+        "messageText": "=*Olá {{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"nomeCliente\"] }}!*\n\nConfirmamos a solicitação do seu certificado digital! ✅\n\n*PRÓXIMO PASSO:*\n👉🏼 *AGENDAMENTO* 🗓️\n\nEscolha o melhor dia/horário para sua videoconferência no link abaixo: 👇🏼\n\nhttps://nahoradigital.gfsis.com.br/gestaofacil/publico/Agendamento?identificador={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"identificador\"] }}&videoconferencia=true&email={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"emailCliente\"] }}\n",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2448,
+        2608
+      ],
+      "id": "5b02d78d-77d9-4327-b85d-493b2b783d79",
+      "name": "ENVIA AGENDA1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "key": "={{ $item(\"0\").$node[\"EVOLUTION API\"].json[\"jid\"] }}.approveInitialMessage.islocked.{{ $('Webhook').item.json.body.identificador }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        1600
+      ],
+      "id": "b1c414f1-f108-4270-9570-41c76adb5f3b",
+      "name": "Redis3",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1998667f-66e7-4b81-917b-d470a2089ba4",
+              "leftValue": "={{ $json.propertyName }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -688,
+        1600
+      ],
+      "id": "7d179fd7-9f57-49f4-a9a6-619fd0e925e4",
+      "name": "If7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8f6fb004-b437-4d34-b9b1-b2c8e81c05e1",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadePedido\"] }}",
+              "rightValue": "THIAGO",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1952,
+        1280
+      ],
+      "id": "fca2f06b-373e-4c6e-9475-f4cdc364ce5a",
+      "name": "If8"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "07c71345-5c6f-4725-b985-ad6e628c79e4",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadePedido\"] }}",
+              "rightValue": "THIAGO",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        -272
+      ],
+      "id": "51fb1fb0-17c4-460b-9fe8-c522a1d45420",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-contact",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "=5561992626256",
+        "contacts": {
+          "contactValues": [
+            {
+              "fullName": "Thiago Moreira",
+              "wuid": "556199994913",
+              "phoneNumber": "55 61 9 9999-4913"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        976,
+        0
+      ],
+      "id": "dbc81ce5-a396-42df-928f-429bd2399226",
+      "name": "ENVIA LISTA AGENDAMENTO2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "489d6626-2e3b-4ee6-b8cb-b503e690abd8",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadePedido\"] }}",
+              "rightValue": "DIGIYOU",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        1152
+      ],
+      "id": "7e44f5e7-c20e-4f5c-8abb-7a721889600b",
+      "name": "If9"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8f6fb004-b437-4d34-b9b1-b2c8e81c05e1",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"unidadePedido\"] }}",
+              "rightValue": "GLORIA",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2176,
+        1360
+      ],
+      "id": "cbace0fe-c7fe-4d0e-9e7c-646a54a79d3b",
+      "name": "If10"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-contact",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE COMERCIAL\"].json[\"Telefone\"] }}",
+        "contacts": {
+          "contactValues": [
+            {
+              "fullName": "Thiago Moreira",
+              "wuid": "556199994913",
+              "phoneNumber": "55 61 9 9999-4913"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        2608,
+        1024
+      ],
+      "id": "bea9e6d8-a0fb-4bc3-b91f-378efe2f642c",
+      "name": "ENVIA CONTATO THIAGO",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-contact",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE COMERCIAL\"].json[\"Telefone\"] }}",
+        "contacts": {
+          "contactValues": [
+            {
+              "fullName": "Glória Eduarda",
+              "wuid": "556133979381",
+              "phoneNumber": "=+55 61 3397-9381"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        2608,
+        1520
+      ],
+      "id": "49d7e490-5665-4739-8467-3b0fc77f72f7",
+      "name": "ENVIA CONTATO GLORIA",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-contact",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "=5561992626256",
+        "contacts": {
+          "contactValues": [
+            {
+              "fullName": "Glória Eduarda",
+              "wuid": "556133979381",
+              "phoneNumber": "=+55 61 3397-9381"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c937e919-f79f-4ea8-b974-3c7ab04ee6fb",
+      "name": "ENVIA CONTATO GLORIA1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://168.138.249.20:4000/buscaPedido",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "subdominio",
+              "value": "nahoradigital"
+            },
+            {
+              "name": "usuario",
+              "value": "MATEUS-INTEGRACAO"
+            },
+            {
+              "name": "senha",
+              "value": "12345"
+            },
+            {
+              "name": "id",
+              "value": "=11223"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5209ab22-5977-4540-83bb-e821ddb39e08",
+      "name": "Busca informações pedido e cliente1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        992,
+        784
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "dados",
+          "mode": "list",
+          "cachedResultName": "dados"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "Identificador",
+              "value": "99999"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1847fba-aa05-47dd-9be4-348ee7c70a32",
+      "name": "MySQL2",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        -32
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"Telefone\"] }}",
+        "messageText": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"CertificadoAprovado\"] }}\n*Protocolo:* {{ $json.protocolo }}\nLiberado pra emissão!",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        848,
+        2320
+      ],
+      "id": "a468f34e-b691-4678-9ef9-a325f3d7d783",
+      "name": "ENVIA LISTA APROVADO SOLUTI2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://digiyou.com.br:4006/geraProtocoloSYN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api-key",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "id",
+              "value": "={{ $('Webhook').item.json.body.identificador }}"
+            },
+            {
+              "name": "subdomain",
+              "value": "nahoradigital"
+            },
+            {
+              "name": "username",
+              "value": "MATEUS-INTEGRACAO"
+            },
+            {
+              "name": "password",
+              "value": "12345"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1184,
+        2032
+      ],
+      "id": "efb94122-8757-4fa3-a2ca-2f0da620c9b5",
+      "name": "PROTOCOLO",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c74b7baa-7ecd-4d35-8519-72072133a4f3",
+              "leftValue": "={{ $('busca ac do pedido').item.json.Autoridade_Certificadora }}",
+              "rightValue": "BRY",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -528,
+        1696
+      ],
+      "id": "c4b5b607-8bf5-4cae-8531-d24d13c3a673",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://wppconnect.digiyou.com.br/chat/whatsappNumbers/NA%20HORA%20DIGITAL",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "BQYHJGJHJ"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={  \"numbers\": [    \"{{ $item(\"0\").$node[\"SEPARA TELEFONE COMERCIAL\"].json[\"Telefone\"] }}\"  ]}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        416,
+        1136
+      ],
+      "id": "b7bb081d-de1a-4f4f-b4ef-99f64aa1d169",
+      "name": "busca id evolution"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://wppconnect.digiyou.com.br/chat/whatsappNumbers/digiyou%209664",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "BQYHJGJHJ"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={  \"numbers\": [    \"{{ $('SEPARA TELEFONE').item.json.Telefone }}\"  ]}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1088,
+        1584
+      ],
+      "id": "79c9e74c-6bfc-47cd-bcf9-1c329b6a3671",
+      "name": "EVOLUTION API"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-image",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"Telefone\"] }}",
+        "media": "={{ $json.data }}",
+        "caption": "Como emitir o Certificado Digital? 👇🏼  Resumidamente...  Acesse o link abaixo: 🖥️ NO COMPUTADOR https://mp.syngularid.com.br/protocolo/emissao   1️⃣ Insira o Protocolo e CPF 2️⃣ Digite o Código de Emissão 3️⃣ Assine o Termo de Titularidade 4️⃣ Defina uma Senha 5️⃣ Salve o Certificado  ⚠️ O Código de Emissão é enviado na Videoconferência!",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        2320
+      ],
+      "id": "8a3343b3-4e59-408a-a334-5065c9e6b110",
+      "name": "SYNGULAR INSTRUÇOES",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarCTA",
+        "channelToken": "7bd364cd-14f5-422f-9d8a-b2ddbcb21cff",
+        "recipientNumber": "={{ $item(\"0\").$node[\"If2\"].json[\"jid\"].split('@')[0] }} ",
+        "headerText": " ",
+        "bodyText": "=*Olá {{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"nomeCliente\"] }}!*\n\nConfirmamos a solicitação do seu certificado digital! ✅\n\n*PRÓXIMO PASSO:*\n👉🏼 *AGENDAMENTO* 🗓️\n\nEscolha o melhor dia/horário para sua videoconferência no botão abaixo: 👇🏼\n",
+        "footerText": "_Obs: Caso precise reagendar, utilize o mesmo link_",
+        "buttonText": "AGENDAR",
+        "buttonUrl": "=https://nahoradigital.gfsis.com.br/gestaofacil/publico/Agendamento?identificador={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"identificador\"] }}&videoconferencia=true&email={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"emailCliente\"] }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        1328
+      ],
+      "id": "f8188d83-f64e-451b-8f0f-dc2e89d3fe2f",
+      "name": "Enviar link interativo cta a whatsapp",
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarBotoes",
+        "channelToken": "7bd364cd-14f5-422f-9d8a-b2ddbcb21cff",
+        "recipientNumber": "={{ $item(\"0\").$node[\"If2\"].json[\"jid\"].split('@')[0] }} }}",
+        "bodyText": "=Prefere ser atendido(a) agora? 🤔 \n\nClique no botão abaixo! 👇🏼",
+        "buttons": {
+          "buttonValues": [
+            {
+              "id": "111",
+              "title": "ATENDIMENTO IMEDIATO"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        2608,
+        1328
+      ],
+      "id": "e0d43d53-44a3-4b9c-9b22-a53fdfdda684",
+      "name": "Enviar bot es a whatsapp",
+      "executeOnce": true,
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarTexto",
+        "channelToken": "6d01553f-fc98-458f-adec-b8107d331f82",
+        "recipientNumber": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"Telefone\"] }}",
+        "message": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"CertificadoAprovado\"] }}\n*Protocolo:* {{ $json.protocolo }}\nLiberado pra emissão!",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        1376,
+        2016
+      ],
+      "id": "298eb8ab-a37f-4e18-9db4-1c589225fd0e",
+      "name": "Enviar texto a whatsapp",
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "=556196222828@s.whatsapp.net.approveMessage.islocked"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        1872
+      ],
+      "id": "d4a8cd35-ef32-4126-aae7-29eda34d96f5",
+      "name": "Redis2",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarBotoes",
+        "channelToken": "7bd364cd-14f5-422f-9d8a-b2ddbcb21cff",
+        "recipientNumber": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"Telefone\"] }}",
+        "bodyText": "=*Quem vai baixar o seu certificado?* 👇🏼",
+        "buttons": {
+          "buttonValues": [
+            {
+              "id": "300",
+              "title": "A contabilidade"
+            },
+            {
+              "id": "301",
+              "title": "Eu mesmo(a)"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        1648
+      ],
+      "id": "758389aa-979d-42cb-89ae-62697f031586",
+      "name": "Enviar bot es a whatsapp3",
+      "executeOnce": true,
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarBotoes",
+        "channelToken": "7bd364cd-14f5-422f-9d8a-b2ddbcb21cff",
+        "recipientNumber": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"Telefone\"] }}",
+        "bodyText": "=*Quem vai baixar o seu certificado?* 👇🏼",
+        "buttons": {
+          "buttonValues": [
+            {
+              "id": "200",
+              "title": "A contabilidade"
+            },
+            {
+              "id": "201",
+              "title": "Eu mesmo(a)"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        1840
+      ],
+      "id": "9c4977f0-3309-45d2-9de2-aecaf69188c9",
+      "name": "Enviar bot es a whatsapp4",
+      "executeOnce": true,
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarBotoes",
+        "channelToken": "7bd364cd-14f5-422f-9d8a-b2ddbcb21cff",
+        "recipientNumber": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"Telefone\"] }}",
+        "bodyText": "=*Quem vai baixar o seu certificado?* 👇🏼",
+        "buttons": {
+          "buttonValues": [
+            {
+              "id": "100",
+              "title": "A contabilidade"
+            },
+            {
+              "id": "101",
+              "title": "Eu mesmo(a)"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        2048
+      ],
+      "id": "434d7587-d4c4-4b04-9719-2e7b61b4f16d",
+      "name": "Enviar bot es a whatsapp2",
+      "executeOnce": true,
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarBotoes",
+        "channelToken": "00ab2cb3-6fc4-49d8-be22-4d61dce9f48e",
+        "recipientNumber": "=556196222828",
+        "bodyText": "=*Quem vai baixar o seu certificado?* 👇🏼",
+        "buttons": {
+          "buttonValues": [
+            {
+              "id": "200",
+              "title": "A contabilidade"
+            },
+            {
+              "id": "201",
+              "title": "Eu mesmo(a)"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        80,
+        2128
+      ],
+      "id": "93dfeac5-1401-48e0-b398-daac7df3132b",
+      "name": "Enviar bot es a whatsapp5",
+      "executeOnce": true,
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarTexto",
+        "channelToken": "c93df3fb-b2bf-4b8d-b439-ce3e5b36aacb",
+        "recipientNumber": "=556192626256",
+        "message": "=asdasdsa",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        2432
+      ],
+      "id": "8879b24c-f30b-4ce4-aa58-f3db7ed95aa3",
+      "name": "Enviar texto a whatsapp1",
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarBotoes",
+        "channelToken": "7200e44a-423b-4d49-a829-8bfc27050412",
+        "recipientNumber": "=5561992626256",
+        "bodyText": "=*Quem vai baixar o seu certificado?* 👇🏼",
+        "buttons": {
+          "buttonValues": [
+            {
+              "id": "300",
+              "title": "A contabilidade"
+            },
+            {
+              "id": "301",
+              "title": "Eu mesmo(a)"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        1728
+      ],
+      "id": "18e42cf5-df37-43e9-b6f0-cbb3d5f63a38",
+      "name": "Enviar bot es a whatsapp6",
+      "executeOnce": true,
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://digiyou.com.br:4001/webhook",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "subdomain",
+              "value": "nahoradigital"
+            },
+            {
+              "name": "usuario",
+              "value": "MATEUS-INTEGRACAO"
+            },
+            {
+              "name": "senha",
+              "value": "12345"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -144,
+        960
+      ],
+      "id": "15c723d0-228f-4ff3-be2e-cf12c7f87aeb",
+      "name": "BUSCA AGENDAMENTOS NOVO1"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"Telefone\"] }}",
+        "messageText": "={{ $item(\"0\").$node[\"SEPARA TELEFONE\"].json[\"CertificadoAprovado\"] }}\n*Protocolo:* {{ $json.protocolo }}\nLiberado pra emissão!",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        2272
+      ],
+      "id": "20fde804-d546-455d-b422-dcc3dabc03bf",
+      "name": "ENVIA MENSAGEM 1 APROVADO SERPRO1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.digiyou.com.br",
+            "content-length": "812",
+            "user-agent": "Mozilla/5.0",
+            "content-type": "application/json;charset=utf-8",
+            "cache-control": "no-cache",
+            "accept": "text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "identificador": 14432,
+            "dataCriacao": "12/01/2026",
+            "dataAtualizacao": "12/01/2026",
+            "status": "CRIADO",
+            "protocolo": "",
+            "nomeProduto": "e-CNPJ A1",
+            "nomeVendedor": "ANA CLARA",
+            "nomeCliente": "MB FONOAUDIOLOGIA LTDA",
+            "telefoneCliente": "Celular: 61 984818929",
+            "emailCliente": "marinabicalhofono@gmail.com",
+            "dataValidadeCertificadoCliente": "",
+            "enderecoCliente": "Setor SRTVS, sn  - Asa Sul - 70340-000. Brasília/DF",
+            "dataNascimentoCliente": "",
+            "dataNascimentoRepresentanteLegal": "29/03/1995",
+            "cpfCnpjCliente": "48.930.393/0001-69",
+            "indicacao": "",
+            "revogado": false,
+            "atendimentoExterno": false,
+            "unidadeOriginal": "NA HORA DIGITAL (SEDE)",
+            "unidadePedido": "NA HORA DIGITAL (SEDE)",
+            "valorTotalNota": "0",
+            "gestorComercialUnidadePedido": "",
+            "gestorComercialIndicacao": "",
+            "renovacao": false,
+            "dataValidade": "",
+            "responsavelCriacao": "ANA CLARA"
+          },
+          "webhookUrl": "https://n8n.digiyou.com.br/webhook/endpointGFSISNHD",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "2": {
+      "main": [
+        []
+      ]
+    },
+    "3": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GERA TOKEN GFSIS": {
+      "main": [
+        [
+          {
+            "node": "BUSCA PEDIDO CLIENTE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEPARA TELEFONE COMERCIAL": {
+      "main": [
+        [
+          {
+            "node": "AJUSTA INFORMAÇÕES",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca informações pedido e cliente": {
+      "main": [
+        [
+          {
+            "node": "SEPARA TELEFONE COMERCIAL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BUSCA PEDIDO CLIENTE": {
+      "main": [
+        [
+          {
+            "node": "Busca informações pedido e cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEPARA CPF CNPJ": {
+      "main": [
+        [
+          {
+            "node": "GERA TOKEN GFSIS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AJUSTA INFORMAÇÕES": {
+      "main": [
+        [
+          {
+            "node": "MySQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "SEPARA CPF CNPJ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca ac do pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "MySQL": {
+      "main": [
+        [
+          {
+            "node": "BUSCA AGENDAMENTOS NOVO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "MySQL1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "BUSCA PEDIDO CLIENTE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BUSCA AGENDAMENTOS NOVO": {
+      "main": [
+        [
+          {
+            "node": "VERIFICA SE ESTÁ AGENDADO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "ATUALIZA OU INSERE INFO TABELA DE TELEFONES1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar link interativo cta a whatsapp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VERIFICA SE ESTÁ AGENDADO": {
+      "main": [
+        [
+          {
+            "node": "busca id evolution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENVIA AGENDA": {
+      "main": [
+        []
+      ]
+    },
+    "ENVIA AGENDA COPY REAGENDA": {
+      "main": [
+        [
+          {
+            "node": "ADICIONA LABEL AGENDAMENTO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENVIA LISTA AGENDAMENTO": {
+      "main": [
+        []
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Enviar bot es a whatsapp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ADICIONA LABEL AGENDAMENTO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ATUALIZA OU INSERE INFO TABELA DE TELEFONES": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MySQL1": {
+      "main": [
+        [
+          {
+            "node": "If8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ATUALIZA OU INSERE INFO TABELA DE TELEFONES1": {
+      "main": [
+        [
+          {
+            "node": "ENVIA AGENDA COPY REAGENDA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "separa por ac": {
+      "main": [
+        [
+          {
+            "node": "Enviar bot es a whatsapp3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar bot es a whatsapp4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PROTOCOLO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca ac do pedido": {
+      "main": [
+        [
+          {
+            "node": "SEPARA TELEFONE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENVIA MENSAGEM 1 APROVADO SERPRO": {
+      "main": [
+        [
+          {
+            "node": "Redis1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEPARA TELEFONE": {
+      "main": [
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis": {
+      "main": [
+        [
+          {
+            "node": "separa por ac",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis1": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADICIONA LABEL AGENDAMENTO": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca link pagamento": {
+      "main": [
+        [
+          {
+            "node": "Evolution API2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Busca link pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "If5": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Redis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "EVOLUTION API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis3": {
+      "main": [
+        [
+          {
+            "node": "If7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If7": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If8": {
+      "main": [
+        [
+          {
+            "node": "ENVIA CONTATO THIAGO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        []
+      ]
+    },
+    "If9": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If10": {
+      "main": [
+        [
+          {
+            "node": "ENVIA CONTATO GLORIA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENVIA CONTATO THIAGO": {
+      "main": [
+        [
+          {
+            "node": "ADICIONA LABEL AGENDAMENTO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENVIA CONTATO GLORIA": {
+      "main": [
+        [
+          {
+            "node": "ADICIONA LABEL AGENDAMENTO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENVIA LISTA APROVADO SOLUTI2": {
+      "main": [
+        []
+      ]
+    },
+    "PROTOCOLO": {
+      "main": [
+        [
+          {
+            "node": "ENVIA MENSAGEM 1 APROVADO SERPRO1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Redis1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ENVIA MENSAGEM 1 APROVADO SERPRO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca id evolution": {
+      "main": [
+        [
+          {
+            "node": "If9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EVOLUTION API": {
+      "main": [
+        [
+          {
+            "node": "Redis3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar link interativo cta a whatsapp": {
+      "main": [
+        [
+          {
+            "node": "ATUALIZA OU INSERE INFO TABELA DE TELEFONES",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar bot es a whatsapp": {
+      "main": [
+        [
+          {
+            "node": "ADICIONA LABEL AGENDAMENTO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto a whatsapp": {
+      "main": [
+        []
+      ]
+    },
+    "ENVIA MENSAGEM 1 APROVADO SERPRO1": {
+      "main": [
+        [
+          {
+            "node": "Enviar bot es a whatsapp2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9dfcaeb8-b0ea-408a-ac5e-73667b81cb6d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a4e6e89e9165353daaf549e4be688003560f694fbfe7fdab27a7bc8f66d6a538"
+  },
+  "id": "LBtBrTZVGdxeRlGh",
+  "tags": []
+}

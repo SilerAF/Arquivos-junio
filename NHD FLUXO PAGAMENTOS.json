@@ -1,0 +1,871 @@
+{
+  "name": "NHD FLUXO PAGAMENTOS",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "endpointsafe2payNHD",
+        "options": {
+          "rawBody": false
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2544,
+        0
+      ],
+      "id": "13054263-d1a8-4a8d-99e0-4573793c351d",
+      "name": "Webhook",
+      "webhookId": "b7d9295e-d0f7-4153-99e0-f7cdf85db437"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://nahoradigital.gfsis.com.br/gestaofacil/rest/auth",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "14c30925-73c3-4f2c-b264-79afe69866cf",
+      "name": "GERA TOKEN GFSIS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        -2016,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "2IZtJCogpw8OMVxK",
+          "name": "NHD GFSIS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "dados",
+          "mode": "list",
+          "cachedResultName": "dados"
+        },
+        "limit": 1,
+        "where": {
+          "values": [
+            {
+              "column": "Identificador",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"Reference\"].includes(':') ? $('Webhook').item.json.body.Reference.split(':')[1].trim(): $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"Reference\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0785ae06-76ed-48a6-9ac0-fd2a2ecf07ab",
+      "name": "BUSCA INFO APROVADOS1",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.2,
+      "position": [
+        -1824,
+        0
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractPhoneNumbers(input) {\n    const phoneNumbers = input\n        .split('|')\n        .map(item => item.split(':').map(part => part.trim()))\n        .filter(parts => parts.length > 1)\n        .map(parts => ({ type: parts[0], number: parts[1] }));\n\n    // Priorizar número com o prefixo \"Celular\"\n    const celular = phoneNumbers.find(phone => phone.type.toLowerCase().includes('comercial'));\n    \n    // Retornar o número \"Celular\" se existir, caso contrário, o primeiro número disponível\n    return celular ? celular.number : (phoneNumbers[0]?.number || null);\n}\n\nfunction formatPhoneNumber(input, addNine = true) {\n    var formattedNumber = input.replace(/\\D/g, '');\n    if (formattedNumber.startsWith('0')) {\n        formattedNumber = formattedNumber.slice(1);\n    }\n    numDigits = formattedNumber.length;\n    if (numDigits === 13) {\n        formattedNumber = formattedNumber.slice(2, 4) + (addNine ? '9' : '') + formattedNumber.slice(5);\n    }\n    else if (numDigits === 12) {\n        formattedNumber = formattedNumber.slice(2);\n    }\n    else if (numDigits === 11) {\n        formattedNumber = formattedNumber.slice(0, 2) + (addNine ? '9' : '') + formattedNumber.slice(3);\n    } \n    else if (numDigits === 10 && addNine) {\n        formattedNumber = formattedNumber.slice(0, 2) + '9' + formattedNumber.slice(2);\n    }\n    else if (numDigits === 9) {\n        formattedNumber = '61' + formattedNumber.slice(1);\n    } \n    else if (numDigits === 8) {\n        formattedNumber = '61' + (addNine ? '9' : '') + formattedNumber;\n    }\n    return '+55' + formattedNumber;\n}\n\nconst input = $item(\"0\").$node[\"VERIFICA SE NUMERO ATUALIZOU\"].json[\"telefoneAgendamentoAtualizado\"];\nconst telefoneExtraido = extractPhoneNumbers(input);\nconst telefoneFormatado = formatPhoneNumber(telefoneExtraido, true);\nconst telefoneFormatadoSem9 = formatPhoneNumber(telefoneExtraido, false);\n\nreturn {\n  \"Telefone\": telefoneFormatado,\n  \"TelefoneSem9\": telefoneFormatadoSem9\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        0
+      ],
+      "id": "e3232aeb-0d17-4b97-8fd8-de80d2f9979b",
+      "name": "SEPARA TELEFONE CELULAR"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cpfCnpj = $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"CPF/CNPJ\"] \nlet cpf,cnpj;\n  if (cpfCnpj.includes('/') || cpfCnpj.replace(/\\D/g,'').length > 12) {\n    cpf = ''\n    cnpj = cpfCnpj.replace(/\\D/g,'')\n  } else {\n    cpf = cpfCnpj.replace(/\\D/g,'')\n    cnpj = ''\n  }\nreturn {cpf:cpf,cnpj:cnpj}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1248,
+        0
+      ],
+      "id": "77972ee2-a43e-4108-b2f3-577d275a760a",
+      "name": "separa cpfcnpj",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "url": "=https://nahoradigital.gfsis.com.br/gestaofacil/rest/ConsultaCliente?{{ $('BUSCA INFO APROVADOS1').item.json[\"CPF/CNPJ\"].replace(/\\D/g, \"\").length >=14 ? 'cnpj':'cpf' }}={{ $('BUSCA INFO APROVADOS1').item.json[\"CPF/CNPJ\"].replace(/\\D/g, \"\")}}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "=Bearer {{ $item(\"0\").$node[\"GERA TOKEN GFSIS\"].json[\"accessToken\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1088,
+        0
+      ],
+      "id": "2d52eab0-db31-46de-9596-e61c6878e211",
+      "name": "Busca telefone cliente GFSIS",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst telefoneBancodeDados = $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Telefone\"] \nconst updatedItems = items.map((item) => {\n  if (item?.json?.telefone) {\n    item.json.hasTelefone = true;\n    item.json.telefoneAgendamentoAtualizado = item.json.telefone\n    \n  } else {\n    item.json.hasTelefone = false;\n    item.json.telefoneAgendamento = telefoneBancodeDados\n  }\n  return item;\n});\nreturn updatedItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -912,
+        0
+      ],
+      "id": "3306b5e8-812c-4b62-800b-8e296ed43b5b",
+      "name": "VERIFICA SE NUMERO ATUALIZOU"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://nahoradigital.gfsis.com.br/gestaofacil/rest/NotificacaoSafe2Pay",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2352,
+        0
+      ],
+      "id": "bbabf250-02ee-4eb8-b67c-0071595a5aa3",
+      "name": "FORWARD REQUEST - GFSIS",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"PaymentMethod\"][\"Name\"] }}",
+                    "rightValue": "Pix",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "45019aac-7bff-4c79-866b-ee801038b0d9"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PIX"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "34bc8a51-b45f-4fac-b6f6-3041e7f10f15",
+                    "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"PaymentMethod\"][\"Name\"] }}",
+                    "rightValue": "Cr",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CRÉDITO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bc75dd7a-e0ed-424a-8b19-a70d1366bbf8",
+                    "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"PaymentMethod\"][\"Name\"] }}",
+                    "rightValue": "Bo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Boleto"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -32,
+        176
+      ],
+      "id": "efe3595f-c036-49d3-a212-46183ea0b0cc",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"TransactionStatus\"][\"Name\"] }}",
+                    "rightValue": "Pendente",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "288ccc8d-4192-426b-a488-434f371bfea9"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pendente"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cf986f3f-96ee-40ba-9a3c-01a00fc00451",
+                    "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"TransactionStatus\"][\"Name\"] }}",
+                    "rightValue": "Autorizado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Autorizado"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -336,
+        -16
+      ],
+      "id": "e096412f-9705-4282-954b-76d2f66a435c",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://digiyou.com.br:4003/api/buscar-pagamento",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "subdominio",
+              "value": "nahoradigital"
+            },
+            {
+              "name": "usuario",
+              "value": "MATEUS-INTEGRACAO"
+            },
+            {
+              "name": "senha",
+              "value": "12345"
+            },
+            {
+              "name": "idPedido",
+              "value": "={{ $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Identificador\"].toString() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -16,
+        -64
+      ],
+      "id": "87f7ccf7-f32a-4283-9b24-0804ff6ae4b0",
+      "name": "Busca link pagamento"
+    },
+    {
+      "parameters": {
+        "jsCode": "const nome = $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Nome\"];\nconst linkPagamento = $item(\"0\").$node[\"Busca link pagamento\"].json[\"linkPagamento\"];\nconst formaPagamento = $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"PaymentMethod\"][\"Name\"];\n\nlet mensagem;\nif (formaPagamento.includes('Pix')) {\n  mensagem = `💰 PAGAMENTO PIX\\n\\nCLIQUE no LINK abaixo e siga as instruções para pagamento: 👇🏼\\n\\n${linkPagamento}`;\n} else if (formaPagamento.includes('Crédito')) {\n  mensagem = `💳 PAGAMENTO CARTÃO\\n\\nCLIQUE no LINK abaixo e siga as instruções para pagamento: 👇🏼\\n\\n${linkPagamento}`;\n} else if (formaPagamento.includes('Boleto')) {\n  mensagem = `🗂 PAGAMENTO BOLETO\\n\\nCLIQUE no LINK abaixo e siga as instruções para pagamento: 👇🏼\\n\\n${linkPagamento}\\n\\n⚠ Os boletos podem demorar até 72 horas para serem compensados!\\nCaso necessite da aprovação rápida do certificado, favor nos encaminhar o comprovante de pagamento do boleto!`;\n}\n\nreturn { mensagem:mensagem }"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        176,
+        -64
+      ],
+      "id": "925e6d0f-7437-44ca-ae59-c7a84c48c64d",
+      "name": "Textos LINK PAGAMENTO"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "instanceName": "NA HORA DIGITAL",
+        "numbers": "={{ $item(\"0\").$node[\"SEPARA TELEFONE CELULAR\"].json[\"Telefone\"] }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        0
+      ],
+      "id": "d0563479-c54e-458f-9563-f666796b0d01",
+      "name": "Evolution API",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"Evolution API\"].json[\"data\"][\"0\"][\"jid\"] }}",
+        "messageText": "={{ $item(\"0\").$node[\"Textos LINK PAGAMENTO\"].json[\"mensagem\"] }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        368,
+        -64
+      ],
+      "id": "a0836892-38aa-411c-8db5-063f91521408",
+      "name": "Evolution API1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2f1ef1ae-d363-4fd3-92ab-a148744d4f37",
+              "leftValue": "={{ $json[\"Unidade original\"] }}",
+              "rightValue": "NA HORA DIGITAL (SEDE)",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1472,
+        0
+      ],
+      "id": "d376d756-25a0-46a5-8850-7dc3bc744413",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "240d00cb-721a-4fa4-9bfd-b434908f35ff",
+              "leftValue": "={{ $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b6b7a7ec-d683-4dbd-b25b-18aa6fb8e0f2",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"Reference\"].replace('/\\D/g','').split(':')[1] }}",
+              "rightValue": 10362,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "279def3e-5013-4c39-8502-dc928776dd67",
+              "leftValue": "={{ $json.faturar_terceiro }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1648,
+        0
+      ],
+      "id": "dbb84bbd-4b5e-4206-9052-a439830fcca7",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE CELULAR\"].json[\"Telefone\"] }}",
+        "messageText": "=Olá {{ $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Nome\"] }}!\n\nSeu pagamento via PIX foi confirmado com sucesso! ✅",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        192,
+        128
+      ],
+      "id": "1c1c7cc1-ce7b-441a-a9f8-46de7da2d927",
+      "name": "Envia confirmação pagamento PIX",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"SEPARA TELEFONE CELULAR\"].json[\"Telefone\"] }}",
+        "messageText": "=Olá {{ $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Nome\"] }}!\n\nSeu pagamento via crédito foi confirmado com sucesso! ✅",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        208,
+        400
+      ],
+      "id": "8217724a-c313-47dd-842c-1d685ee2436d",
+      "name": "Envia confirmação pagamento crédito",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2736,
+        288
+      ],
+      "id": "1166fa07-57d1-4767-8ad0-6a57200ac188",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2512,
+        288
+      ],
+      "id": "184ab65c-25e9-47c3-9421-11043e8ac3d3",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2736,
+        288
+      ],
+      "id": "09de7af0-5afd-4c37-aed3-61eeaa75f9f4",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2736,
+        288
+      ],
+      "id": "751502a6-11be-46d8-9277-d06bf85d4c27",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.digiyou.com.br",
+            "content-length": "536",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "IdTransaction": 150200017,
+            "TransactionStatus": {
+              "Id": 1,
+              "Code": "1",
+              "Name": "Pendente"
+            },
+            "PaymentMethod": {
+              "Id": 6,
+              "Code": "6",
+              "Name": "Pix Recebimento",
+              "Show": false,
+              "IsEnabled": false
+            },
+            "Application": "GFSIS",
+            "Vendor": "Não informado",
+            "Amount": 90,
+            "IncluedDate": "2026-01-16T13:52:32.32",
+            "InstallmentQuantity": 0,
+            "SecretKey": "96200823FBC349FE8AFAE373490F7251E3B878F83F074A93B7D0A8470DCDEB52",
+            "Reference": "Ref. ao pedido: 14493",
+            "MultiPaymentChargeId": 0,
+            "TransactionHistory": [
+              {
+                "Code": "1",
+                "Name": "Pendente",
+                "ChangedDate": "2026-01-16T13:52:32.323"
+              }
+            ]
+          },
+          "webhookUrl": "https://n8n.digiyou.com.br/webhook/endpointsafe2payNHD",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "FORWARD REQUEST - GFSIS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BUSCA INFO APROVADOS1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEPARA TELEFONE CELULAR": {
+      "main": [
+        [
+          {
+            "node": "Evolution API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "separa cpfcnpj": {
+      "main": [
+        [
+          {
+            "node": "Busca telefone cliente GFSIS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca telefone cliente GFSIS": {
+      "main": [
+        [
+          {
+            "node": "VERIFICA SE NUMERO ATUALIZOU",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VERIFICA SE NUMERO ATUALIZOU": {
+      "main": [
+        [
+          {
+            "node": "SEPARA TELEFONE CELULAR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GERA TOKEN GFSIS": {
+      "main": [
+        [
+          {
+            "node": "BUSCA INFO APROVADOS1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FORWARD REQUEST - GFSIS": {
+      "main": [
+        [
+          {
+            "node": "GERA TOKEN GFSIS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Envia confirmação pagamento PIX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Envia confirmação pagamento crédito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Busca link pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca link pagamento": {
+      "main": [
+        [
+          {
+            "node": "Textos LINK PAGAMENTO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Textos LINK PAGAMENTO": {
+      "main": [
+        [
+          {
+            "node": "Evolution API1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "separa cpfcnpj",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4ad2fbe2-a023-4f47-87f4-ff44667006eb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a4e6e89e9165353daaf549e4be688003560f694fbfe7fdab27a7bc8f66d6a538"
+  },
+  "id": "1PNYGrTmJOGmQOt3",
+  "tags": []
+}

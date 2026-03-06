@@ -1,0 +1,130 @@
+{
+  "name": "NHD GOOGLE CONTATOS",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        0
+      ],
+      "id": "04b0f00b-a7a2-4abf-b2bc-816e031d878b",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://people.googleapis.com/v1/people:createContact",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"names\": [\n    {\n      \"givenName\": \"John\",\n      \"familyName\": \"Doe\"\n    }\n  ],\n  \"emailAddresses\": [\n    {\n      \"value\": \"john.doe@example.com\"\n    }\n  ],\n  \"phoneNumbers\": [\n    {\n      \"value\": \"+15555555555\"\n    }\n  ],\n  \"memberships\": [\n    {\n      \"contactGroupMembership\": {\n        \"contactGroupResourceName\": \"contactGroups/friends\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        352,
+        -96
+      ],
+      "id": "caa23050-2c84-49cf-8d71-a4eca27cc81c",
+      "name": "HTTP Request",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "3Rm4I2c1sjxE7pql",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://people.googleapis.com/v1/contactGroups",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        -48
+      ],
+      "id": "73cd6d68-74bb-40fb-8963-33dc94621e59",
+      "name": "HTTP Request1",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "3Rm4I2c1sjxE7pql",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "  const rotulos =  $node[\"HTTP Request1\"].json[\"contactGroups\"]\nlet memberCount;\nfor (const rotulo of rotulos) {\n    if (rotulo.name === '$ Cliente Google') {\n      memberCount = rotulo.memberCount\n    }\n  \n}\nreturn {membercount:memberCount}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        -48
+      ],
+      "id": "3938b3d1-0170-42e5-bddd-a758b0dae1b9",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "219efbac-4572-427e-a5f8-d15970ca734e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a4e6e89e9165353daaf549e4be688003560f694fbfe7fdab27a7bc8f66d6a538"
+  },
+  "id": "qpOdluZaB1XSXT9b",
+  "tags": []
+}

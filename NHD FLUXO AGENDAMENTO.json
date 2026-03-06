@@ -1,0 +1,1184 @@
+{
+  "name": "NHD FLUXO AGENDAMENTO",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -4704,
+        1744
+      ],
+      "id": "124d01fa-1c13-4cda-8822-fce865f31e08",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "4277f210-b12b-4f3d-8f67-09a365d0bba7",
+              "leftValue": "={{ $item(\"0\").$node[\"Calcula data\"].json[\"enviar\"] }}",
+              "rightValue": "sim",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "0df64f27-294a-4e4f-b214-92e55ed2c8c2",
+              "leftValue": "={{ $('Loop Over Items').item.json.Unidade }}",
+              "rightValue": "GLORIA EDUARDA",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "18afe471-1df9-480e-825c-085188f9e73c",
+      "name": "Enviar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -3376,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "var numeros = $item(\"0\").$node[\"SEPARA TELEFONE CELULAR\"].json[\"telefone\"] \n\nvar whatsapp = numeros.replaceAll(/[^0-9]/g, '');\n\nvar ddd = whatsapp.slice(2,4);\nvar ddi = whatsapp.charAt(0);\nvar ddx = whatsapp.slice(0,2);\nvar length = whatsapp.length;\nif (length >= 12){\n  if (ddi == '+'){\n    ddi = whatsapp.slice(0,3);\n    whatsapp = parseInt(whatsapp.slice(3)).toString();\n  } else {\n    if (ddx == '55'){\n      whatsapp = parseInt(whatsapp.slice(2)).toString();\n      ddi = \"+55\";\n    } else {\n      whatsapp = parseInt(whatsapp).toString();\n      ddi = 'não informado';\n    }\n  }\n} else {\n  whatsapp = parseInt(whatsapp).toString();\n  ddi = 'não informado';\n}\n\nddd = whatsapp.slice(0,2);\nwhatsapp = whatsapp.slice(2);\nif (ddd > 28){\n  whatsapp = '9'+whatsapp.slice(-8);\n} else {\n  whatsapp = '9'+whatsapp.slice(-8);\n}\nvar whatsapp_formatado = '+55'+ddd+whatsapp;\n\nreturn {json: {\"Telefone\": whatsapp_formatado,\n              \"ddd\": ddd,\n              \"ddi\": ddi}};"
+      },
+      "id": "46ccdc09-cf23-494a-9645-ff46201c2abe",
+      "name": "FORMATA O NÚMERO PRO BOT DE CONVERSA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        -2064,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Configuração: Defina o fuso horário dos dados de entrada (ex: Brasil é -03:00)\nconst TIMEZONE_OFFSET = \"-03:00\"; \n// Janela de tempo para envio (em minutos)\nconst MINUTOS_PARA_ENVIAR = 30;\n\n// 1) Obtém os dados (Simulação dos inputs do n8n)\n// Use o operador ?. para evitar erro caso o item não exista\nconst dataAgendamentoStr = $item(\"0\").$node[\"Loop Over Items\"].json[\"Data\"]?.toString();   // \"09/04/2025\"\nconst horarioAgendamentoStr = $item(\"0\").$node[\"Loop Over Items\"].json[\"Horário\"]?.toString(); // \"14:30\"\n\nif (!dataAgendamentoStr || !horarioAgendamentoStr) {\n  return [{ error: \"Data ou horário não definidos.\" }];\n}\n\n// 2) Extrai dia, mês, ano, hora e minuto\nconst [dia, mes, ano] = dataAgendamentoStr.split('/').map(num => num.padStart(2, '0'));\nconst [hora, minuto] = horarioAgendamentoStr.split(':').map(num => num.padStart(2, '0'));\n\n// 3) Cria a Data Alvo com o Fuso Horário Explícito\n// Formato ISO 8601: YYYY-MM-DDTHH:mm:ss-03:00\n// Isso garante que 14:30 seja interpretado como 14:30 no Brasil, e não 14:30 UTC\nconst isoString = `${ano}-${mes}-${dia}T${hora}:${minuto}:00${TIMEZONE_OFFSET}`;\nconst dataAlvo = new Date(isoString);\n\n// 4) Pega a data atual (O sistema já lida com o UTC automaticamente aqui)\nconst agora = new Date();\n\n// 5) Calcula a diferença em milissegundos e converte para minutos\nconst diferencaMs = dataAlvo.getTime() - agora.getTime();\nconst diferencaMinutos = diferencaMs / (1000 * 60);\n\n// 6) Lógica de Decisão\nlet enviar;\nlet status;\n\nif (diferencaMinutos < 0) {\n  // Se for negativo, o horário já passou\n  enviar = 'não';\n  status = 'agendamento no passado';\n} else if (diferencaMinutos <= MINUTOS_PARA_ENVIAR) {\n  // Está dentro dos próximos 30 minutos\n  enviar = 'sim';\n  status = 'dentro do prazo';\n} else {\n  // Faltam mais de 30 minutos\n  enviar = 'não';\n  status = 'muito cedo';\n}\n\n// --- FUNÇÃO AUXILIAR PARA CORRIGIR A VISUALIZAÇÃO ---\n// O .toISOString() padrão sempre mostra UTC (+3h que Brasil).\n// Essa função força a visualização no horário local (-03:00).\nfunction formatarParaLocal(dateObj) {\n  // Subtrai 3 horas (em milissegundos) da data UTC apenas para gerar a string visual\n  const offsetBrasil = 3 * 60 * 60 * 1000; \n  const dataVisual = new Date(dateObj.getTime() - offsetBrasil);\n  // Troca o 'Z' final (UTC) pelo sufixo '-03:00'\n  return dataVisual.toISOString().replace('Z', '-03:00');\n}\n\n// Logs para depuração\nconsole.log(`Diferença em minutos: ${diferencaMinutos.toFixed(2)}`);\nconsole.log(`Status: ${status}`);\n\nreturn [{\n  json: {\n    enviar,\n    status,\n    minutosRestantes: Math.round(diferencaMinutos),\n    // Agora usando a função de formatação visual\n    dataAgendamentoLocal: formatarParaLocal(dataAlvo),\n    horaAtualLocal:       formatarParaLocal(agora)\n  }\n}];"
+      },
+      "id": "ccfa5b15-0a63-427e-85f6-93d2c47b2f4d",
+      "name": "Calcula data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3600,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e328ab53-4fc5-4a03-8b9e-2b7a0e3b5559",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -3824,
+        1648
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "dados",
+          "mode": "list",
+          "cachedResultName": "dados"
+        },
+        "limit": 1,
+        "where": {
+          "values": [
+            {
+              "column": "Identificador",
+              "value": "={{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Pedido de venda\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fc6909ae-118c-464c-a4dc-c633026dfe14",
+      "name": "BUSCA INFO APROVADOS1",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.2,
+      "position": [
+        -3152,
+        1024
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractPhoneNumbers(input) {\n    // Separar os telefones por \"|\"\n    const phoneNumbers = input\n        .split('|')\n        .map(item => item.trim()) // Remover espaços extras\n        .map(part => {\n            const [type, ...numberParts] = part.split(':').map(str => str.trim());\n            return numberParts.length > 0\n                ? { type: type.toLowerCase(), number: numberParts.join(':') } // Caso tenha tipo e número\n                : { type: 'unknown', number: type }; // Caso só tenha número\n        })\n        .filter(phone => phone.number); // Garantir que o número existe\n\n    // Priorizar número com o prefixo \"Celular\"\n    const celular = phoneNumbers.find(phone => phone.type.includes('celular'));\n\n    // Retornar o número \"Celular\" ou o primeiro número disponível\n    return celular ? celular.number : (phoneNumbers[0]?.number || null);\n}\n\nconst input = $item(\"0\").$node[\"VERIFICA SE NUMERO ATUALIZOU\"].json[\"telefoneAgendamentoAtualizado\"] \nconst telefone = extractPhoneNumbers(input);\n\nreturn { telefone: telefone };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2288,
+        1024
+      ],
+      "id": "547c63af-47ee-47db-a4f7-e26dc88e839c",
+      "name": "SEPARA TELEFONE CELULAR"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://nahoradigital.gfsis.com.br/gestaofacil/rest/auth",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "8adbd1e6-7f1f-40a9-a340-141d98faf4ec",
+      "name": "Autoriza TOKEN API GFSIS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        -4256,
+        1648
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "2IZtJCogpw8OMVxK",
+          "name": "NHD GFSIS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cpfCnpj = $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"CPF/CNPJ\"] \nlet cpf,cnpj;\n  if (cpfCnpj.includes('/') || cpfCnpj.replace(/\\D/g,'').length > 12) {\n    cpf = ''\n    cnpj = cpfCnpj.replace(/\\D/g,'')\n  } else {\n    cpf = cpfCnpj.replace(/\\D/g,'')\n    cnpj = ''\n  }\nreturn {cpf:cpf,cnpj:cnpj}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2944,
+        1024
+      ],
+      "id": "3a8fd36b-b35f-480d-ad4c-bc5be10a363b",
+      "name": "separa cpfcnpj",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "url": "https://nahoradigital.gfsis.com.br/gestaofacil/rest/ConsultaCliente?",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "cpf",
+              "value": "=\"{{ $item(\"0\").$node[\"separa cpfcnpj\"].json[\"cpf\"] }}\""
+            },
+            {
+              "name": "cnpj",
+              "value": "=\"{{ $item(\"0\").$node[\"separa cpfcnpj\"].json[\"cnpj\"] }}\""
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "=Bearer {{ $item(\"0\").$node[\"Autoriza TOKEN API GFSIS\"].json[\"accessToken\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2720,
+        1024
+      ],
+      "id": "ebe016b6-db97-4906-96a9-fbcf0628b688",
+      "name": "Busca telefone cliente GFSIS",
+      "alwaysOutputData": true,
+      "retryOnFail": false,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst telefoneBancodeDados = $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Telefone\"] \nconst updatedItems = items.map((item) => {\n  if (item?.json?.telefone) {\n    item.json.hasTelefone = true;\n    item.json.telefoneAgendamentoAtualizado = item.json.telefone\n    \n  } else {\n    item.json.hasTelefone = false;\n    item.json.telefoneAgendamento = telefoneBancodeDados\n  }\n  return item;\n});\nreturn updatedItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2496,
+        1024
+      ],
+      "id": "050bfb43-d769-4062-842c-c6bb3794ad09",
+      "name": "VERIFICA SE NUMERO ATUALIZOU"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://digiyou.com.br:4001/webhook",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "subdomain",
+              "value": "nahoradigital"
+            },
+            {
+              "name": "usuario",
+              "value": "MATEUS-INTEGRACAO"
+            },
+            {
+              "name": "senha",
+              "value": "12345"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4016,
+        1632
+      ],
+      "id": "db46917e-166a-40d8-8e21-dc598c1dcec8",
+      "name": "BUSCA AGENDAMENTOS NOVO"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c33ab8a0-9079-4765-8241-9efac242d87e",
+              "leftValue": "={{ $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Horario_envio_confirmacao\"] }}",
+              "rightValue": "null",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1840,
+        1024
+      ],
+      "id": "ea18c1ed-ae46-476d-9d28-2b0c24604995",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": {
+          "__rl": true,
+          "value": "dados",
+          "mode": "list",
+          "cachedResultName": "dados"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "Identificador",
+        "valueToMatchOn": "={{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Pedido de venda\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "Protocolo_SYNGULAR",
+              "value": "={{ $item(\"0\").$node[\"PROTOCOLO\"].json[\"protocolo\"] }}"
+            },
+            {
+              "column": "Horario_envio_confirmacao",
+              "value": "={{ $('Loop Over Items').item.json.Data }} {{ $('Loop Over Items').item.json[\"Horário\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "47ae71fb-34f1-42fe-ac82-888512ebd700",
+      "name": "ARMAZENA PROTOCOLO BD",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.2,
+      "position": [
+        -960,
+        944
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('BUSCA INFO APROVADOS1').item.json.Autoridade_Certificadora }}",
+                    "rightValue": "SERPRO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f71ac9b2-77ea-445f-b353-8ac7352a8c6d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SERPRO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fe5437c2-50ed-4c47-b71b-a30dba0319a9",
+                    "leftValue": "={{ $('BUSCA INFO APROVADOS1').item.json.Autoridade_Certificadora }}",
+                    "rightValue": "SOLUTI",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SOLUTI"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1424,
+        880
+      ],
+      "id": "0e6927c4-eab1-421f-ac3b-7c7d7f77bec9",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "120363398600784001@g.us",
+        "messageText": "=*Atenção! Agendamento próximo de um cliente:*\n*Identificador:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Pedido de venda\"] }}\n*Nome:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Cliente\"] }}\n*Horário:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Horário\"] }}\n*Telefone:* {{ $item(\"0\").$node[\"SEPARA TELEFONE CELULAR\"].json[\"telefone\"] }}\n*AC:* {{ $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Autoridade_Certificadora\"] }}\n*Protocolo:* {{ $item(\"0\").$node[\"PROTOCOLO\"].json[\"protocolo\"] }}\n",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        944
+      ],
+      "id": "5eea006d-11c8-4bcf-9cbd-a39c425cdc06",
+      "name": "Evolution API1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"FORMATA O NÚMERO PRO BOT DE CONVERSA\"].json[\"Telefone\"] }}",
+        "messageText": "=*Olá {{ $('Loop Over Items').item.json.Cliente.split('(')[0] }}!*\n\nO agendamento da sua videoconferência para validação do certificado {{ $('BUSCA INFO APROVADOS1').item.json['Itens do pedido de venda'] }} está confirmado! 🗓️\n\nNossa equipe entrará em contato via WhatsApp próximo ao horário agendado: {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Horário\"] }}.",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -1200,
+        1344
+      ],
+      "id": "be9663a4-ebde-49af-9896-a8c3cf853ae5",
+      "name": "Evolution API2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "120363398600784001@g.us",
+        "messageText": "=*Atenção! Agendamento próximo de um cliente:*\n*Identificador:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Pedido de venda\"] }}\n*Nome:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Cliente\"] }}\n*Horário:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Horário\"] }}\n*Telefone:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Telefone\"] }}\n*AC:* {{ $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Autoridade_Certificadora\"] }}\n*Protocolo:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"protocoloSOLUTI\"] }}\n",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        1344
+      ],
+      "id": "1a54cef6-c088-4c0c-827d-c3aee36c02d4",
+      "name": "Evolution API3",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -4704,
+        1552
+      ],
+      "id": "0e709779-ca49-4d05-9546-9b2c0dde1154",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": {
+          "__rl": true,
+          "value": "dados",
+          "mode": "list",
+          "cachedResultName": "dados"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "Identificador",
+        "valueToMatchOn": "={{ $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Identificador\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "Horario_envio_confirmacao",
+              "value": "={{ $('Loop Over Items').item.json.Data }} {{ $('Loop Over Items').item.json[\"Horário\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f1f2e27c-7e10-4e02-8987-740804e71822",
+      "name": "ARMAZENA PROTOCOLO BD1",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.2,
+      "position": [
+        -528,
+        1344
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const agendamentoEncontrado = $item(\"0\").$node[\"Loop Over Items\"].json[\"Data\"] + ' ' +  $item(\"0\").$node[\"Loop Over Items\"].json[\"Horário\"] \nconst avisoEnviado = $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Horario_envio_confirmacao\"] || \"\";\nconst enviar = (avisoEnviado !== agendamentoEncontrado) ? \"sim\" : (() => { throw new Error(\"Esse aviso já foi enviado\"); })();\n\n  return { enviar,agendamentoEncontrado,avisoEnviado };\n"
+      },
+      "id": "09922886-65fa-496f-b52b-97d7cc30a989",
+      "name": "Verifica se é reagendamento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1616,
+        1344
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6dce9624-6d92-4a4a-aaed-8b2322141589",
+              "leftValue": "={{ $item(\"0\").$node[\"BUSCA INFO APROVADOS1\"].json[\"Autoridade_Certificadora\"] }}",
+              "rightValue": "SERPRO",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -736,
+        944
+      ],
+      "id": "a76352a4-89e2-483e-b65f-82c2ef75fadc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"FORMATA O NÚMERO PRO BOT DE CONVERSA\"].json[\"Telefone\"] }}",
+        "messageText": "=*Olá {{ $('Loop Over Items').item.json.Cliente.split('(')[0] }}!*\n\nO agendamento da sua videoconferência para validação do certificado {{ $('BUSCA INFO APROVADOS1').item.json['Itens do pedido de venda'] }} está confirmado! 🗓️\n\nNossa equipe entrará em contato via WhatsApp próximo ao horário agendado: {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Horário\"] }}.",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        1152
+      ],
+      "id": "96c409e8-e5f2-483c-a275-3ab97c9b1459",
+      "name": "Evolution API4",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "120363398600784001@g.us",
+        "messageText": "=*Atenção! Agendamento próximo de um cliente:*\n*Identificador:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Pedido de venda\"] }}\n*Nome:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Cliente\"] }}\n*Horário:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Horário\"] }}\n*Telefone:* {{ $item(\"0\").$node[\"SEPARA TELEFONE CELULAR\"].json[\"telefone\"] }}\n*Protocolo:* {{ $item(\"0\").$node[\"PROTOCOLO\"].json[\"protocolo\"] }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        1376
+      ],
+      "id": "a7e76661-3053-43bd-a250-8689107ce510",
+      "name": "ENVIA MENSAGEM GRUPO CCN",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "120363398600784001@g.us",
+        "messageText": "=*Atenção! Agendamento próximo de um cliente:*\n*Identificador:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Pedido de venda\"] }}\n*Nome:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Cliente\"] }}\n*Horário:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Horário\"] }}\n*Telefone:* {{ $item(\"0\").$node[\"SEPARA TELEFONE CELULAR\"].json[\"telefone\"] }}\n*AC:* SYNGULAR\n*Protocolo:* {{ $item(\"0\").$node[\"PROTOCOLO\"].json[\"protocolo\"] }}\n",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        1152
+      ],
+      "id": "a82f9022-28bb-4cf8-b0bb-b29e120f6bfb",
+      "name": "ENVIA MENSAGEM GRUPO NHD PEDIDO SYNGULAR",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"FORMATA O NÚMERO PRO BOT DE CONVERSA\"].json[\"Telefone\"] }}",
+        "messageText": "=*Olá {{ $('Loop Over Items').item.json.Cliente.split('(')[0] }}!*\n\nO agendamento da sua videoconferência para validação do certificado {{ $('BUSCA INFO APROVADOS1').item.json['Itens do pedido de venda'] }} está confirmado! 🗓️\n\nNossa equipe entrará em contato via WhatsApp próximo ao horário agendado: {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Horário\"] }}.",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        944
+      ],
+      "id": "10a15163-e8c3-40db-a9c6-743e87ce4386",
+      "name": "AVISA CLIENTE SERPRO",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://digiyou.com.br:4006/geraProtocoloSYN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api-key",
+              "value": "0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "id",
+              "value": "={{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Pedido de venda\"] }}"
+            },
+            {
+              "name": "subdomain",
+              "value": "nahoradigital"
+            },
+            {
+              "name": "username",
+              "value": "MATEUS-INTEGRACAO"
+            },
+            {
+              "name": "password",
+              "value": "12345"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1184,
+        944
+      ],
+      "id": "bb37a36b-8838-408d-acb8-ae0b91681ed2",
+      "name": "PROTOCOLO",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "120363339580511173@g.us",
+        "messageText": "=*Atenção! Agendamento próximo de um cliente:*\n*Identificador:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Pedido de venda\"] }}\n*Nome:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Cliente\"] }}\n*Horário:* {{ $item(\"0\").$node[\"Loop Over Items\"].json[\"Horário\"] }}\n*Telefone:* {{ $item(\"0\").$node[\"SEPARA TELEFONE CELULAR\"].json[\"telefone\"] }}\n",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        1344
+      ],
+      "id": "f59dee8c-26a7-4600-95ac-a3815eef741f",
+      "name": "ENVIA MENSAGEM GRUPO SOLUTI",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "groups-api",
+        "operation": "fetch-groups",
+        "instanceName": "NA HORA DIGITAL",
+        "searchMethod": "fetchAll"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        1584
+      ],
+      "id": "bf500823-866d-4004-816e-0dafa1b33b2c",
+      "name": "Evolution API",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "120363398600784001@g.us",
+        "messageText": "=*Atenção* teste",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        16,
+        1216
+      ],
+      "id": "deeb6660-8179-451f-a966-04a78bba4fd2",
+      "name": "ENVIA MENSAGEM GRUPO CCN1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Evolution API1": {
+      "main": [
+        [
+          {
+            "node": "ENVIA MENSAGEM GRUPO SOLUTI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Autoriza TOKEN API GFSIS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar?": {
+      "main": [
+        [
+          {
+            "node": "BUSCA INFO APROVADOS1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FORMATA O NÚMERO PRO BOT DE CONVERSA": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcula data": {
+      "main": [
+        [
+          {
+            "node": "Enviar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Calcula data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BUSCA INFO APROVADOS1": {
+      "main": [
+        [
+          {
+            "node": "separa cpfcnpj",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEPARA TELEFONE CELULAR": {
+      "main": [
+        [
+          {
+            "node": "FORMATA O NÚMERO PRO BOT DE CONVERSA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Autoriza TOKEN API GFSIS": {
+      "main": [
+        [
+          {
+            "node": "BUSCA AGENDAMENTOS NOVO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "separa cpfcnpj": {
+      "main": [
+        [
+          {
+            "node": "Busca telefone cliente GFSIS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca telefone cliente GFSIS": {
+      "main": [
+        [
+          {
+            "node": "VERIFICA SE NUMERO ATUALIZOU",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VERIFICA SE NUMERO ATUALIZOU": {
+      "main": [
+        [
+          {
+            "node": "SEPARA TELEFONE CELULAR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BUSCA AGENDAMENTOS NOVO": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Verifica se é reagendamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ARMAZENA PROTOCOLO BD": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "PROTOCOLO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PROTOCOLO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API2": {
+      "main": [
+        [
+          {
+            "node": "Evolution API3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API3": {
+      "main": [
+        [
+          {
+            "node": "ENVIA MENSAGEM GRUPO SOLUTI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Autoriza TOKEN API GFSIS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ARMAZENA PROTOCOLO BD1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifica se é reagendamento": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AVISA CLIENTE SERPRO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API4": {
+      "main": [
+        [
+          {
+            "node": "ENVIA MENSAGEM GRUPO NHD PEDIDO SYNGULAR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENVIA MENSAGEM GRUPO CCN": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENVIA MENSAGEM GRUPO NHD PEDIDO SYNGULAR": {
+      "main": [
+        [
+          {
+            "node": "ENVIA MENSAGEM GRUPO CCN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AVISA CLIENTE SERPRO": {
+      "main": [
+        [
+          {
+            "node": "Evolution API1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PROTOCOLO": {
+      "main": [
+        [
+          {
+            "node": "ARMAZENA PROTOCOLO BD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENVIA MENSAGEM GRUPO SOLUTI": {
+      "main": [
+        [
+          {
+            "node": "ARMAZENA PROTOCOLO BD1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "538d0d21-1fbe-4d10-adcf-32f0361a3930",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a4e6e89e9165353daaf549e4be688003560f694fbfe7fdab27a7bc8f66d6a538"
+  },
+  "id": "1kpoNxkWq50ZWbu7",
+  "tags": []
+}

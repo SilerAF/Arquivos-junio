@@ -1,0 +1,169 @@
+const express = require('express');
+const { chromium } = require('playwright');
+const XLSX = require('xlsx');
+const os = require('os');
+const path = require('path');
+
+const app = express();
+app.use(express.json());
+
+/**
+ * Faz login na aplicação usando parâmetros dinâmicos
+ * @param {import('playwright').Page} page
+ * @param {string} baseURL
+ * @param {string} user
+ * @param {string} password
+ */
+async function login(page, baseURL, user, password) {
+  await page.goto(`${baseURL}Contabilidade`);
+  await page.getByPlaceholder('login do usuário').fill(user);
+  await page.getByPlaceholder('SENHA').fill(password);
+  await page.getByRole('button', { name: 'ENTRAR' }).click();
+  await page.waitForLoadState('networkidle');
+}
+
+/**
+ * Baixa uma planilha a partir do botão #btn_exportar
+ * @param {import('playwright').Page} page
+ * @param {string} baseURL
+ * @param {string} caminho
+ * @returns {(string|number)[][]}
+ */
+async function baixarPlanilha(page, baseURL, caminho) {
+  await page.goto(`${baseURL}${caminho}`);
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.click('#btn_exportar')
+  ]);
+
+  const tmpFile = path.join(os.tmpdir(), download.suggestedFilename());
+  await download.saveAs(tmpFile);
+
+  const workbook = XLSX.readFile(tmpFile);
+  return XLSX.utils.sheet_to_json(
+    workbook.Sheets[workbook.SheetNames[0]],
+    { header: 1 }
+  );
+}
+
+/**
+ * Procura uma linha cujo CPF ou CNPJ bata com o valor informado
+ * @param {(string|number)[][]} data
+ * @param {string} cpfCnpj
+ */
+function buscarPorCpfCnpj(data, cpfCnpj) {
+  const header = data[0];
+  const linhas = data.slice(1);
+  const valorBuscado = cpfCnpj.replace(/\D/g, '');
+
+  const idxCpf = header.findIndex(h =>
+    typeof h === 'string' && h.toLowerCase().includes('cpf')
+  );
+  const idxCnpj = header.findIndex(h =>
+    typeof h === 'string' && h.toLowerCase().includes('cnpj')
+  );
+
+  return linhas.find(row => {
+    const cpf = row[idxCpf]?.toString().replace(/\D/g, '');
+    const cnpj = row[idxCnpj]?.toString().replace(/\D/g, '');
+    return cpf === valorBuscado || cnpj === valorBuscado;
+  });
+}
+
+app.post('/buscar', async (req, res) => {
+  const { user, password, cpfCnpj, subdomain } = req.body;
+
+  if (!user || !password || !cpfCnpj || !subdomain) {
+    return res.status(400).json({ error: 'Parâmetros faltando' });
+  }
+
+  const baseURL = `https://${subdomain}.gfsis.com.br/gestaofacil/login/faturamento/crud/`;
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+
+  try {
+    // 1) login
+    await login(page, baseURL, user, password);
+
+    // 2) tenta no Ponto de Atendimento
+    let planilhaEncontrada = '';
+    let resultado = null;
+
+    const pontoData = await baixarPlanilha(page, baseURL, 'PontoAtendimento?ACAO=listagem');
+    resultado = buscarPorCpfCnpj(pontoData, cpfCnpj);
+
+    if (resultado) {
+      planilhaEncontrada = 'PontoAtendimento?ACAO=listagem';
+    } else {
+      // 3) se não achou, tenta em Contabilidade
+      const contData = await baixarPlanilha(page, baseURL, 'Contabilidade');
+      resultado = buscarPorCpfCnpj(contData, cpfCnpj);
+      if (resultado) {
+        planilhaEncontrada = 'Contabilidade';
+      }
+    }
+
+    if (!resultado) {
+      return res.status(404).json({ error: 'CPF/CNPJ não encontrado em nenhuma planilha' });
+    }
+
+    // 4) extrai identificador, nome e CPF/CNPJ
+    const sheetData = planilhaEncontrada === 'PontoAtendimento?ACAO=listagem'
+      ? pontoData
+      : await baixarPlanilha(page, baseURL, planilhaEncontrada);
+
+    const header = sheetData[0];
+    const idxIdentificador = header.findIndex(h => h === 'Identificador');
+    const idxId = header.findIndex(h => h === 'Id');
+
+    // lógica para escolher a coluna "Nome" correta:
+    const nomeIndices = header
+      .map((h, i) => (h === 'Nome' ? i : -1))
+      .filter(i => i !== -1);
+    const nomeIndex = nomeIndices.length >= 2
+      ? nomeIndices[1]
+      : nomeIndices[0];
+    const nome = resultado[nomeIndex]?.toString() || '';
+
+    // extrair identificador e sua origem
+    let identificador = '';
+    let identificadorOrigem = '';
+    if (resultado[idxIdentificador] !== undefined) {
+      identificador = resultado[idxIdentificador].toString();
+      identificadorOrigem = 'Identificador';
+    } else if (resultado[idxId] !== undefined) {
+      identificador = resultado[idxId].toString();
+      identificadorOrigem = 'Id';
+    }
+
+    // extrair CPF/CNPJ corretamente
+    const idxCpf = header.findIndex(h =>
+      typeof h === 'string' && h.toLowerCase().includes('cpf')
+    );
+    const idxCnpj = header.findIndex(h =>
+      typeof h === 'string' && h.toLowerCase().includes('cnpj')
+    );
+    const cpfCnpjExtraido = resultado[idxCpf] !== undefined
+      ? resultado[idxCpf].toString()
+      : resultado[idxCnpj]?.toString() || '';
+
+    const response = {
+      identificador,
+      identificadorOrigem,
+      nome,
+      planilha: planilhaEncontrada,
+      cpfCnpj: cpfCnpjExtraido
+    };
+
+    return res.json(response);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Erro interno no servidor' });
+  } finally {
+    await browser.close();
+  }
+});
+
+// Porta fixa 4004
+app.listen(4004, () => console.log('API rodando na porta 4004'));

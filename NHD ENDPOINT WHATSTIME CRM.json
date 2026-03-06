@@ -1,0 +1,1956 @@
+{
+  "name": "NHD ENDPOINT WHATSTIME CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ativaAutoAtendimento",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2208,
+        528
+      ],
+      "id": "30698c23-246b-4a71-9d66-c6e58a734a84",
+      "name": "Webhook",
+      "webhookId": "a12b128f-1a5e-4269-b7ff-3e6bb9b6f074"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.eventDetails.name.trim() }}",
+                    "rightValue": "🤖 Criar Pedido",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7e480679-4af2-4fd7-b62d-131e7504d0d3"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f30abb95-aee7-4075-8bf5-e5255f48cba8",
+                    "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"eventDetails\"][\"categoria\"] }}",
+                    "rightValue": "fc20a869-8fd5-4d47-bda4-953cc1cd0953",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "GOOGLE CONTATOS"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6d9bce2c-c124-48c7-aa01-da835aeb285e",
+                    "leftValue": "={{ $json.body.eventDetails.name.trim() }}",
+                    "rightValue": "=🤖 Serpro",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AC Serpro"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4ac5fe53-616e-4992-b9bc-c7cb25c4005a",
+                    "leftValue": "={{ $json.body.eventDetails.name.trim() }}",
+                    "rightValue": "🤖 Syngular",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AC Syngular"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c46925b1-a9d8-43e7-be21-160d19c3ba4a",
+                    "leftValue": "={{ $json.body.eventDetails.name.trim() }}",
+                    "rightValue": "🤖 Soluti",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AC Soluti"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "aacca884-a8af-4f68-a30a-f6d78717711a",
+                    "leftValue": "={{ $json.body.eventDetails.name.trim() }}",
+                    "rightValue": "🤖 Sair",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "sair"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "25c34a7b-7ee8-4153-a960-cf3abd0142f9",
+                    "leftValue": "={{ $json.body.eventDetails.name.trim() }}",
+                    "rightValue": "🤖 Sair Lista",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f37f946e-ebd7-4bc1-b2e6-620640dba631",
+                    "leftValue": "={{ $json.body.eventDetails.name.trim() }}",
+                    "rightValue": "💲 Preço",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "preço"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1984,
+        416
+      ],
+      "id": "f20965b4-9581-4237-969f-970cb314e3c8",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-list",
+        "options_message": {},
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"Evolution API\"].json[\"data\"][\"0\"][\"jid\"] }}",
+        "title": "Solicitar Certificado",
+        "description": "Clique no botão abaixo! 👇🏼",
+        "buttonText": "VER OPÇÕES",
+        "footerText": "SOLICITAR CERTIFICADO",
+        "sections": {
+          "sectionValues": [
+            {
+              "title": "Atendimento",
+              "rows": {
+                "rowValues": [
+                  {
+                    "title": "Solicitar Certificado... ",
+                    "description": "Iniciar o processo agora.",
+                    "rowId": "1001"
+                  },
+                  {
+                    "title": "Tenho dúvidas...",
+                    "description": "Preciso de atendimento personalizado.",
+                    "rowId": "1002"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -432
+      ],
+      "id": "28d0255e-9f16-4f83-92d8-3f9e00dc3f31",
+      "name": "Evolution API1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "instanceName": "NA HORA DIGITAL",
+        "numbers": "={{ $json.body.number }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -1088,
+        -432
+      ],
+      "id": "688ae77f-9ba7-4b97-a42f-64d4ddc639d6",
+      "name": "Evolution API",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $item(\"0\").$node[\"WebhookETIQUETA\"].json[\"body\"][\"eventDetails\"][\"labels\"][\"0\"][\"name\"] }}",
+                    "rightValue": "🤖 Horácio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8e0c955a-dfc5-4963-8116-510795fe5251"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e115e5e3-02ce-468f-a506-994fea37b542",
+                    "leftValue": "={{ $item(\"0\").$node[\"WebhookETIQUETA\"].json[\"body\"][\"eventDetails\"][\"labels\"][\"0\"][\"name\"] }}",
+                    "rightValue": "🤖 Iniciar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0d36ed95-5acc-4b8e-ad71-b9b2c6ee40b0",
+                    "leftValue": "={{ $item(\"0\").$node[\"WebhookETIQUETA\"].json[\"body\"][\"eventDetails\"][\"labels\"][\"0\"][\"name\"] }}",
+                    "rightValue": " 🤖 Sair",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1984,
+        -544
+      ],
+      "id": "f86c5169-6871-4108-98b2-e26cb1cfa8c1",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $item(\"0\").$node[\"BUSCA JID WHATSAPP\"].json[\"data\"][\"0\"][\"jid\"] }}_botPedidoNHD_block"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        -624
+      ],
+      "id": "aed74052-c0f4-4516-b83f-1ac699685022",
+      "name": "Redis3",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"Evolution API\"].json[\"data\"][\"0\"][\"jid\"] }}",
+        "messageText": "🤖 Seja bem vindo(a) ao nosso \nSistema de Criação de Pedidos\n⭐⭐⭐⭐⭐\n*NA HORA DIGITAL*\n\n👉🏼 Solicite seu \n*CERTIFICADO DIGITAL*\nem *menos de 1 MINUTO* ⏱️😅\n\n*SEM BUROCRACIA E SEM ENROLAÇÃO!*  💥💥\n\n🟢 Basta Clicar na Mensagem abaixo, Responder e Enviar os Documentos solicitados...",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        -432
+      ],
+      "id": "a4c6b210-e6c0-4091-a33f-4678eb397427",
+      "name": "ENVIA COPY ATIVACAO HORACIO",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8949551f-5da8-45ec-b662-d6f50c5c09de",
+              "leftValue": "={{ $item(\"0\").$node[\"WebhookETIQUETA\"].json[\"body\"][\"eventDetails\"][\"type\"] }}",
+              "rightValue": "remove",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1312,
+        -432
+      ],
+      "id": "045b8a9c-11c7-4560-9caa-0cba888b0a62",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "etiquetaAdicionada",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2208,
+        -528
+      ],
+      "id": "82518093-c7d7-46cb-9202-9b2a9ed97329",
+      "name": "WebhookETIQUETA",
+      "webhookId": "f553209c-2791-4682-b629-3ecf077333e5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const whdata = $node[\"WebhookETIQUETA\"].json;\nreturn { ...whdata };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1536,
+        -432
+      ],
+      "id": "970af587-43b3-4912-9422-92eb01c73175",
+      "name": "RETORNA DADOS"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1760,
+        -624
+      ],
+      "id": "ab857133-96ce-42b1-aa30-e9408fd71fbd",
+      "name": "REATIVACAO"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1760,
+        -432
+      ],
+      "id": "c8490c8d-9028-41f3-ae5b-cd044db79833",
+      "name": "ATIVACAO ETIQUETA"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1760,
+        16
+      ],
+      "id": "ebcb179c-c4b0-4756-a010-a122eee1a58e",
+      "name": "ATIVACAO RESPOSTA RAPIDA"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "instanceName": "NA HORA DIGITAL",
+        "numbers": "={{ $json.body.number }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -1536,
+        16
+      ],
+      "id": "03741fe1-7bbf-4e16-b236-b2d2254cec93",
+      "name": "VERIFICA NUMERO",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-list",
+        "options_message": {},
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $item(\"0\").$node[\"VERIFICA NUMERO\"].json[\"data\"][\"0\"][\"jid\"] }}",
+        "title": "Solicitar Certificado",
+        "description": "Clique no botão abaixo! 👇🏼",
+        "buttonText": "VER OPÇÕES",
+        "footerText": "SOLICITAR CERTIFICADO",
+        "sections": {
+          "sectionValues": [
+            {
+              "title": "Atendimento",
+              "rows": {
+                "rowValues": [
+                  {
+                    "title": "Solicitar Certificado... ",
+                    "description": "Iniciar o processo agora.",
+                    "rowId": "1001"
+                  },
+                  {
+                    "title": "Tenho dúvidas...",
+                    "description": "Preciso de atendimento personalizado.",
+                    "rowId": "1002"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        16
+      ],
+      "id": "2b0f4f11-d962-44a8-9189-c4f2c59dc090",
+      "name": "ENVIA LISTA BOTAO RESPOSTA RAPIDA",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://people.googleapis.com/v1/people:createContact",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"names\": [\n    {\n      \"givenName\": \"{{ $item(0).$node['Webhook'].json['body']['name'].trim() }}\",\n      \"familyName\": \"\"\n    }\n  ],\n  \"phoneNumbers\": [\n    {\n      \"value\": \"+{{ $item(0).$node['Webhook'].json['body']['number'].trim() }}\"\n    }\n  ],\n  \"memberships\": [\n    {\n      \"contactGroupMembership\": {\n        \"contactGroupResourceName\": \"{{ $item(0).$node['Code'].json['id'] }}\"\n      }\n    },\n    {\n      \"contactGroupMembership\": {\n        \"contactGroupResourceName\": \"contactGroups/myContacts\"\n      }\n    }\n  ]\n}\n",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -192,
+        400
+      ],
+      "id": "07bac118-24c9-4ea0-a4c2-bfa35cd7d4a6",
+      "name": "HTTP Request",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "3Rm4I2c1sjxE7pql",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "  const rotulos =  $node[\"BUSCA ETIQUETAS\"].json[\"contactGroups\"]\nconst rR = $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"eventDetails\"][\"name\"] \nlet id;\nfor (const rotulo of rotulos) {\n    if (rotulo.name === rR) {\n      id = rotulo.resourceName\n      break\n    }\n  \n}\nreturn {id:id}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        496
+      ],
+      "id": "e0263048-1d3c-4ecd-9ca0-d475cafb1d2f",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4daffc71-8261-44e4-a0e4-6681c3e841f1",
+              "leftValue": "={{ $item(\"0\").$node[\"BUSCA CONTATO\"].json[\"found\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -416,
+        496
+      ],
+      "id": "7ad568bf-7ce9-44af-bae6-5aa39f945775",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://people.googleapis.com/v1/{{ $item(\"0\").$node[\"BUSCA CONTATO\"].json[\"resourceName\"] }}:updateContact?updatePersonFields=names,phoneNumbers,memberships\n",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"etag\": \"{{ $item(\"0\").$node[\"BUSCA CONTATO\"].json[\"etag\"] }}\",\n  \"names\": [\n    {\n      \"givenName\": \"{{ $node[\"Webhook\"].json[\"body\"][\"name\"].trim() }}\",\n      \"familyName\": \"\"\n    }\n  ],\n  \"phoneNumbers\": [\n    {\n      \"value\": \"+{{ $node[\"Webhook\"].json[\"body\"][\"number\"] }}\"\n    }\n  ],\n  \"memberships\": [\n   {{ $item(\"0\").$node[\"Code1\"].json[\"memberships\"].toJsonString() }}\n  ]\n}",
+        "options": {}
+      },
+      "name": "Update Contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        32,
+        592
+      ],
+      "id": "4e7adb39-cbcd-44ac-b2d4-701ce70a38e6",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "3Rm4I2c1sjxE7pql",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const entrada = $node[\"BUSCA CONTATO\"].json ; // ou $input.item.json se preferir\n\nconst grupos = entrada.groups || []; // array dos grupos\nconst rotuloAdicionado = $item(\"0\").$node[\"Code\"].json[\"id\"] \n\n// mapeia os grupos existentes e corrige qualquer duplicação de prefixo\nconst memberships = grupos.map(id => {\n  const resourceName = id.startsWith('contactGroups/') ? id : `contactGroups/${id}`;\n  return {\n    contactGroupMembership: {\n      contactGroupResourceName: resourceName\n    }\n  };\n});\n\n// adiciona o novo rótulo (corrige o prefixo se necessário)\nconst novoRótulo = rotuloAdicionado.startsWith('contactGroups/') ? rotuloAdicionado : `contactGroups/${rotuloAdicionado}`;\nmemberships.push({\n  contactGroupMembership: {\n    contactGroupResourceName: novoRótulo\n  }\n});\n\nreturn [{ json: { memberships } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        592
+      ],
+      "id": "0a9c45d8-032b-487e-bec3-31eacd431ef3",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "url": "=https://people.googleapis.com/v1/contactGroups?pageSize=1000",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -864,
+        496
+      ],
+      "id": "baaf69a7-2d2e-4bda-b2e6-a9f6ff3be971",
+      "name": "BUSCA ETIQUETAS",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "3Rm4I2c1sjxE7pql",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://people.googleapis.com/v1/people:searchContacts?query=556181029919&readMask=names,phoneNumbers,memberships",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2208,
+        2016
+      ],
+      "id": "69d9aabe-8a4c-4018-ac4e-06c3f472ae71",
+      "name": "HTTP Request1",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "3Rm4I2c1sjxE7pql",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://script.google.com/macros/s/AKfycbz5G2SHh8h0r5cyqAq5GG7WaGpdYbEQ_w_yCEr3LBtkk2YM4GAXXUWwaqJtEbltF5mdGg/exec",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "=+{{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"number\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1088,
+        496
+      ],
+      "id": "b90e46d1-f44e-4afd-9a9a-6966eea78d06",
+      "name": "BUSCA CONTATO",
+      "executeOnce": true,
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "3Rm4I2c1sjxE7pql",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 35
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1312,
+        720
+      ],
+      "id": "b942e5c1-0f40-48f5-96e2-0500d3c3467e",
+      "name": "Wait",
+      "webhookId": "9c2e017b-cb0d-429e-a154-c1aa058fafc6"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "key": "=contact_operation_{{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"number\"] }}_isLocked",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1760,
+        624
+      ],
+      "id": "0a27ecf2-29f2-4bc1-97a6-ae3979f02ba3",
+      "name": "Redis6",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8d0f633d-f659-4b01-8bc1-3639ea991f9d",
+              "leftValue": "={{ $item(\"0\").$node[\"Redis6\"].json[\"propertyName\"] }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1536,
+        544
+      ],
+      "id": "69783c9f-692f-4075-a426-f7a20887f2a6",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=contact_operation_{{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"number\"] }}_isLocked",
+        "value": "true",
+        "expire": true,
+        "ttl": 40
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        496
+      ],
+      "id": "3a2c86c1-3de8-45a4-bb2c-61e3277afd1f",
+      "name": "Redis7",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "instanceName": "NA HORA DIGITAL",
+        "numbers": "={{ $json.body.number }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -1744,
+        208
+      ],
+      "id": "44bbd094-7976-414c-a1c9-fb7c06ae347c",
+      "name": "Evolution API2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ac = $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"eventDetails\"][\"name\"] \nlet idAc;\nif (ac.includes(\"Serpro\")){\n  idAc = 2\n} else if (ac.includes(\"Soluti\")){\n  idAc = 0\n} else if (ac.includes(\"Syngular\")){\n  idAc = 6\n}\nreturn {idAc}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1536,
+        208
+      ],
+      "id": "48b1efcb-518e-46cb-9658-e7c873f0e62f",
+      "name": "define ac"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "whatsapp_contact",
+          "mode": "list",
+          "cachedResultName": "whatsapp_contact"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "jid",
+        "valueToMatchOn": "={{ $item(\"0\").$node[\"Evolution API2\"].json[\"data\"][\"0\"][\"jid\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "AutoridadeCertificadora",
+              "value": "={{ $item(\"0\").$node[\"define ac\"].json[\"idAc\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1312,
+        208
+      ],
+      "id": "409f6fcc-5b18-4288-9239-846b5bd4e18d",
+      "name": "MySQL",
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "whatsapp_contact",
+          "mode": "list",
+          "cachedResultName": "whatsapp_contact"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "jid",
+        "valueToMatchOn": "={{ $item(\"0\").$node[\"Evolution API7\"].json[\"jid\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "idEtapaAutomacaoVenda"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1536,
+        1120
+      ],
+      "id": "d1816658-71af-4807-99cd-c72f9ec236ba",
+      "name": "DEFINE ETAPA AUTO VENDA2",
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $item(\"0\").$node[\"Evolution API\"].json[\"jid\"] }}_botPedidoNHD_block",
+        "value": "true",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        1120
+      ],
+      "id": "ef42550f-d8c3-484c-8ece-40990812e282",
+      "name": "Redis5",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "instanceName": "NA HORA DIGITAL",
+        "numbers": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"number\"] }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2208,
+        1792
+      ],
+      "id": "8ff9889e-4aff-4c53-94d9-2cf6c8bf37d4",
+      "name": "Evolution API3",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "whatsapp_contact",
+          "mode": "list",
+          "cachedResultName": "whatsapp_contact"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "jid",
+              "value": "={{ $('Evolution API2').item.json.data[0].jid }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1088,
+        208
+      ],
+      "id": "ec95be3b-9497-41ff-aa84-13c7a8051f93",
+      "name": "MySQL1",
+      "credentials": {
+        "mySql": {
+          "id": "yQv2BYkqCCaodUzC",
+          "name": "MySQL NHD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"number\"] }}_isFluxo_"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1088,
+        1120
+      ],
+      "id": "2ca5eeb0-cbc7-444e-b34d-820c420f6662",
+      "name": "Redis8",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=renoveBLOCK{{ $json.jid }}",
+        "value": "true",
+        "expire": true,
+        "ttl": 2592000
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1536,
+        928
+      ],
+      "id": "490b839c-cec6-424f-8fd5-277af26cd287",
+      "name": "Redis9",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "instanceName": "NA HORA DIGITAL",
+        "numbers": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"number\"] }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -2208,
+        1344
+      ],
+      "id": "175d2336-3670-4c07-aed1-718c45e93f73",
+      "name": "Evolution API4",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://script.google.com/macros/s/AKfycbz5G2SHh8h0r5cyqAq5GG7WaGpdYbEQ_w_yCEr3LBtkk2YM4GAXXUWwaqJtEbltF5mdGg/exec",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "=+556192626256"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2208,
+        -208
+      ],
+      "id": "d008311f-289e-40f6-b7b6-eff5abfcf6ff",
+      "name": "BUSCA CONTATO1",
+      "executeOnce": true,
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "3Rm4I2c1sjxE7pql",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Evolution API4').item.json.data[0].jid }}@s.whatsapp.net_botPedidoNHD_block"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -2208,
+        1568
+      ],
+      "id": "d2d536e0-b8f1-45bb-a314-e60d71df502d",
+      "name": "SAIR1",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Evolution API3').item.json.data[0].jid }}_botPedidoNHD_block",
+        "value": "true",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -432
+      ],
+      "id": "2476d5e3-b0db-4867-bd18-a27f057c9b79",
+      "name": "Redis10",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Evolution API4').item.json.data[0].jid }}_botPedidoNHD_block",
+        "value": "true",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1984,
+        1568
+      ],
+      "id": "b07ac521-35d8-43e2-93ab-5deb32c277a7",
+      "name": "Redis11",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "instanceName": "NA HORA DIGITAL",
+        "numbers": "={{ $item(\"0\").$node[\"WebhookETIQUETA\"].json[\"body\"][\"number\"] }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -1536,
+        -624
+      ],
+      "id": "5d19b49e-6a7a-40c6-9d23-9386b2a13445",
+      "name": "BUSCA JID WHATSAPP",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-list",
+        "options_message": {},
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Webhook').item.json.body.number }}",
+        "title": "Como prefere a resposta?",
+        "description": "Escolha uma das opções abaixo! 👇🏼",
+        "buttonText": "Opções",
+        "footerText": "SOLICITAR CERTIFICADO",
+        "sections": {
+          "sectionValues": [
+            {
+              "title": "Opções",
+              "rows": {
+                "rowValues": [
+                  {
+                    "title": "Mensagem de texto",
+                    "description": " ",
+                    "rowId": "1002"
+                  },
+                  {
+                    "title": "Áudio",
+                    "description": " ",
+                    "rowId": "1001"
+                  },
+                  {
+                    "title": "Ligação",
+                    "description": " "
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -1760,
+        400
+      ],
+      "id": "f7ab3da2-d7fe-48e6-bcfd-2effbb5bddda",
+      "name": "Evolution API6",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://wppconnect.digiyou.com.br/chat/whatsappNumbers/digiyou%209664",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "BQYHJGJHJ"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={  \"numbers\": [    \"{{ $json.body.number }}\"  ]}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1760,
+        928
+      ],
+      "id": "1409cde4-cc2b-4396-8855-70770918accd",
+      "name": "Evolution API5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://wppconnect.digiyou.com.br/chat/whatsappNumbers/digiyou%209664",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "BQYHJGJHJ"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={  \"numbers\": [    \"{{ $json.body.number }}\"  ]}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1760,
+        1120
+      ],
+      "id": "a9c61aa3-61e1-46d1-a937-63409cc7fefc",
+      "name": "Evolution API7"
+    }
+  ],
+  "pinData": {
+    "WebhookETIQUETA": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.digiyou.com.br",
+            "content-length": "726",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+            "sec-ch-ua": "\"Chromium\";v=\"136\", \"Microsoft Edge\";v=\"136\", \"Not.A/Brand\";v=\"99\"",
+            "dnt": "1",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "origin": "https://web.whatsapp.com",
+            "sec-fetch-site": "cross-site",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "referer": "https://web.whatsapp.com/",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "pt-BR,pt;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6",
+            "priority": "u=1, i"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "name": "Junio",
+            "labels": [
+              {
+                "id": "35",
+                "name": "🤖 Horácio",
+                "color": 0,
+                "count": 1,
+                "hexColor": "#9368CF",
+                "colorIndex": 19
+              },
+              {
+                "id": "13",
+                "name": "📅 Agendamento",
+                "color": 0,
+                "count": 15,
+                "hexColor": "#00A0F2",
+                "colorIndex": 14
+              }
+            ],
+            "number": "556196222828",
+            "picture": "https://media-mia3-2.cdn.whatsapp.net/v/t61.24694-24/294648860_2645100448957159_2078018883079194484_n.jpg?ccb=11-4&oh=01_Q5Aa1gFnRAjeJ95nqrFxD8ZomRXgVSEUsnD2zzs82AJ7s6nrPw&oe=6845FF57&_nc_sid=5e03e0&_nc_cat=100",
+            "unreadMessages": 0,
+            "lastMessage": {
+              "text": "humano",
+              "timestamp": 1748557196,
+              "type": "chat"
+            },
+            "eventID": "labels",
+            "eventDetails": {
+              "labels": [
+                {
+                  "id": "35",
+                  "name": "🤖 Horácio",
+                  "color": null,
+                  "count": 1,
+                  "hexColor": "#9368CF",
+                  "colorIndex": 19
+                }
+              ],
+              "type": "add"
+            },
+            "perfilContato": null
+          },
+          "webhookUrl": "https://n8n.digiyou.com.br/webhook/etiquetaAdicionada",
+          "executionMode": "production"
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.digiyou.com.br",
+            "content-length": "610",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+            "sec-ch-ua": "\"Not(A:Brand\";v=\"8\", \"Chromium\";v=\"144\", \"Microsoft Edge\";v=\"144\"",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "origin": "https://web.whatsapp.com",
+            "sec-fetch-site": "cross-site",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "referer": "https://web.whatsapp.com/",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "pt-BR,pt;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6",
+            "priority": "u=1, i"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "name": "Amanda Candeias (Cliente)",
+            "number": "555182996472",
+            "unreadMessages": 0,
+            "lastMessage": {
+              "text": "*_Ana Clara:_*\nAgradecemos pelo feedback e pedimos desculpas por qualquer transtorno!\n\nVocê não receberá mais estes avisos automáticos de vencimento de certificado digital por aqui!\n\n*Que Deus Abençoe a sua Jornada!* 🙏🏼\n\n_Precisando estaremos sempre à disposição_ ☺️",
+              "timestamp": 1769539449,
+              "type": "chat"
+            },
+            "eventID": "respostaRapida",
+            "eventDetails": {
+              "id": "3e2c8c84-f79e-432a-8cf6-b5fc065f94b6",
+              "type": "txt",
+              "name": "🤖 Sair Lista",
+              "categoria": "7b189bf9-adbc-4eb5-ac0c-d77788df15b2"
+            }
+          },
+          "webhookUrl": "https://n8n.digiyou.com.br/webhook/ativaAutoAtendimento",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "ATIVACAO RESPOSTA RAPIDA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Evolution API": {
+      "main": [
+        [
+          {
+            "node": "ENVIA COPY ATIVACAO HORACIO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "REATIVACAO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ATIVACAO ETIQUETA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "ENVIA COPY ATIVACAO HORACIO": {
+      "main": [
+        [
+          {
+            "node": "Evolution API1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Evolution API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WebhookETIQUETA": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API1": {
+      "main": [
+        [
+          {
+            "node": "Redis10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RETORNA DADOS": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis3": {
+      "main": [
+        []
+      ]
+    },
+    "REATIVACAO": {
+      "main": [
+        [
+          {
+            "node": "BUSCA JID WHATSAPP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ATIVACAO ETIQUETA": {
+      "main": [
+        [
+          {
+            "node": "RETORNA DADOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ATIVACAO RESPOSTA RAPIDA": {
+      "main": [
+        [
+          {
+            "node": "VERIFICA NUMERO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VERIFICA NUMERO": {
+      "main": [
+        [
+          {
+            "node": "ENVIA LISTA BOTAO RESPOSTA RAPIDA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Update Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BUSCA ETIQUETAS": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BUSCA CONTATO": {
+      "main": [
+        [
+          {
+            "node": "BUSCA ETIQUETAS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Redis6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis6": {
+      "main": [
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis7": {
+      "main": [
+        [
+          {
+            "node": "BUSCA CONTATO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API2": {
+      "main": [
+        [
+          {
+            "node": "define ac",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "define ac": {
+      "main": [
+        [
+          {
+            "node": "MySQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DEFINE ETAPA AUTO VENDA2": {
+      "main": [
+        [
+          {
+            "node": "Redis5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API3": {
+      "main": [
+        []
+      ]
+    },
+    "MySQL": {
+      "main": [
+        [
+          {
+            "node": "MySQL1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis5": {
+      "main": [
+        [
+          {
+            "node": "Redis8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API4": {
+      "main": [
+        []
+      ]
+    },
+    "Redis9": {
+      "main": [
+        []
+      ]
+    },
+    "SAIR1": {
+      "main": [
+        [
+          {
+            "node": "Redis11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BUSCA JID WHATSAPP": {
+      "main": [
+        [
+          {
+            "node": "Redis3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API5": {
+      "main": [
+        [
+          {
+            "node": "Redis9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API7": {
+      "main": [
+        [
+          {
+            "node": "DEFINE ETAPA AUTO VENDA2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "89dabd1f-2485-4ebb-9e4a-b9e9d03c9ddd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a4e6e89e9165353daaf549e4be688003560f694fbfe7fdab27a7bc8f66d6a538"
+  },
+  "id": "ggJOKsAgAYvChH79",
+  "tags": []
+}

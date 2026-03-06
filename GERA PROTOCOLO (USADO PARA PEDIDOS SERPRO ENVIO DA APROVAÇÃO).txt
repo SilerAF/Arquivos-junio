@@ -1,0 +1,123 @@
+const express = require('express');
+const { chromium } = require('playwright');
+
+const app = express();
+const port = 4006;
+app.use(express.json());
+
+const API_KEY = '0f8a1c92-5b73-4e0e-91b7-2d6a8c47f3e4';
+
+app.post('/geraProtocoloSYN', async (req, res) => {
+  const apiKeyHeader = req.headers['api-key'];
+  if (apiKeyHeader !== API_KEY) {
+    return res.status(401).json({ message: 'API Key inválida.' });
+  }
+
+  const { id, subdomain, username, password } = req.body;
+  if (!id || !subdomain || !username || !password) {
+    return res.status(400).json({ message: 'Os campos id, subdomain, username e password são obrigatórios.' });
+  }
+
+  const idStr = id.toString();
+
+  // -------------------------------
+  // ✔️ 1. URL IGUAL AO TESTE LOCAL
+  // -------------------------------
+  const targetUrl = `https://${subdomain}.gfsis.com.br/gestaofacil/login/faturamento/crud/PedidoVenda?ACAO=permitirEnvioSolicitacaoPedido&id=${id}`;
+
+  let browser;
+  try {
+    browser = await chromium.launch({
+      headless: true,
+      args: ['--disable-blink-features=AutomationControlled']
+    });
+
+    const page = await browser.newPage();
+
+    await login(page, targetUrl, username, password);
+    await fillSearchForm(page, idStr);
+
+    // -------------------------------
+    // ✔️ 2. BOTÃO PESQUISAR ROBUSTO
+    // -------------------------------
+    await page.locator('button:has-text("Pesquisar")').click();
+
+    await waitForResults(page);
+
+    let protocolValue = await getProtocolValue(page);
+    if (!protocolValue) {
+      console.log('Nenhum protocolo encontrado, gerando...');
+      protocolValue = await generateAndCaptureProtocol(page);
+    }
+
+    if (protocolValue) {
+      res.json({ message: 'Protocolo obtido com sucesso', protocolo: protocolValue });
+    } else {
+      res.status(404).json({ message: 'Nenhum protocolo válido encontrado.' });
+    }
+
+  } catch (error) {
+    console.error('Erro:', error);
+    res.status(500).json({ message: `Erro ao executar o script: ${error.message}` });
+  } finally {
+    if (browser) await browser.close();
+  }
+});
+
+async function login(page, url, username, password) {
+  await page.goto(url);
+  await page.fill('[placeholder="login do usuário"]', username);
+  await page.press('[placeholder="login do usuário"]', 'Tab');
+  await page.fill('[placeholder="SENHA"]', password);
+  await page.press('[placeholder="SENHA"]', 'Enter');
+
+  // Espera CAMPO REAL — não networkidle
+  await page.waitForSelector('input[name="dataInicio"]', { timeout: 15000 });
+}
+
+async function fillSearchForm(page, id) {
+  await page.fill('input[name="dataInicio"]', '01/07/2020');
+  await page.getByLabel('Identificador').fill(id.toString());
+}
+
+async function waitForResults(page) {
+  await page.waitForSelector('td[style="text-align: center;"] a', { timeout: 15000 });
+}
+
+async function getProtocolValue(page) {
+  const tdLocator = page.locator('td[style="text-align: center;"]');
+  const tdCount = await tdLocator.count();
+
+  for (let i = 0; i < tdCount; i++) {
+    const td = tdLocator.nth(i);
+    const link = td.locator('a');
+    const text = await link.innerText().catch(() => '');
+
+    if (text && text.trim() !== '' && !text.includes('fa-external-link-square')) {
+      return text.trim();
+    }
+  }
+  return null;
+}
+
+async function generateAndCaptureProtocol(page) {
+  const tdLocator = page.locator('td[style="text-align: center;"]');
+  const tdCount = await tdLocator.count();
+
+  for (let i = 0; i < tdCount; i++) {
+    const td = tdLocator.nth(i);
+    const link = td.locator('a');
+    const href = await link.getAttribute('href').catch(() => '');
+
+    if (href && (href.includes('gerarProtocoloSerpro') || href.includes('gerarProtocoloBry'))) {
+      await link.click();
+      await page.waitForLoadState('domcontentloaded');
+      return await getProtocolValue(page);
+    }
+  }
+  return null;
+}
+
+app.listen(port, () => {
+  console.log(`Servidor rodando na porta ${port}`);
+});

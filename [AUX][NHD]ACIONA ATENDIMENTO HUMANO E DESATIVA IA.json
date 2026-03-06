@@ -1,0 +1,119 @@
+{
+  "name": "[AUX][NHD]ACIONA ATENDIMENTO HUMANO E DESATIVA IA",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Start').item.json.body_data_key_remoteJid }}_botPedidoNHD_block",
+        "value": "true",
+        "expire": true,
+        "ttl": 86400
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -5200,
+        2576
+      ],
+      "id": "1d68319a-00f6-44d7-9175-2cd1fe155591",
+      "name": "BLOQUEIA TODOS FLUXOS",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "120363398600784001@g.us",
+        "messageText": "=*Atenção! Um cliente de automação solicitou atendimento humano*\nTelefone: {{ $('Start').item.json.body_data_key_remoteJid }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -5424,
+        2576
+      ],
+      "id": "312c631f-76f9-49fd-8535-7f7400711b97",
+      "name": "Envia atendimento humano grupo NHD2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "body_data_key_remoteJid",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "e467f309-5d62-42df-a775-7619156e62f9",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -5856,
+        2576
+      ]
+    }
+  ],
+  "pinData": {
+    "Start": [
+      {
+        "json": {
+          "body_data_key_remoteJid": "556196222828"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "BLOQUEIA TODOS FLUXOS": {
+      "main": [
+        []
+      ]
+    },
+    "Envia atendimento humano grupo NHD2": {
+      "main": [
+        [
+          {
+            "node": "BLOQUEIA TODOS FLUXOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Envia atendimento humano grupo NHD2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a23c7ef7-69d1-4efa-b7ae-70d9ffa89d2b",
+  "meta": {
+    "instanceId": "a4e6e89e9165353daaf549e4be688003560f694fbfe7fdab27a7bc8f66d6a538"
+  },
+  "id": "D1d0yLTOfmkzR8b0",
+  "tags": []
+}

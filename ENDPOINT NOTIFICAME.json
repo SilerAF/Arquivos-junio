@@ -1,0 +1,917 @@
+{
+  "name": "ENDPOINT NOTIFICAME",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -2768
+      ],
+      "id": "a651bc64-c95a-4c81-9664-9977effa87f3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "0dd67c4a-149a-4964-a04e-ddc4b377f5be",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        48,
+        -2128
+      ],
+      "id": "951a9317-b108-4770-8bb5-08875d1c9ae1",
+      "name": "Webhook2",
+      "webhookId": "0dd67c4a-149a-4964-a04e-ddc4b377f5be"
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarBotoes",
+        "channelToken": "00ab2cb3-6fc4-49d8-be22-4d61dce9f48e",
+        "recipientNumber": "5561992626256",
+        "bodyText": "🤖 Seja bem vindo(a) ao nosso \nSistema de Criação de Pedidos\n⭐⭐⭐⭐⭐\nNA HORA DIGITAL\n\n👉🏼 Solicite seu \nCERTIFICADO DIGITAL\nem menos de 5 MINUTOS ⏱️😅\n\nSEM BUROCRACIA E SEM ENROLAÇÃO!  💥💥\n\n🟢 Basta Clicar na Mensagem abaixo, Responder e Enviar os Documentos solicitados...",
+        "buttons": {
+          "buttonValues": [
+            {
+              "id": "400",
+              "title": "Solicitar Agora"
+            },
+            {
+              "id": "401",
+              "title": "Tenho dúvidas..."
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -3216
+      ],
+      "id": "b9ec79a3-779b-4283-acc3-333f78c3fa7b",
+      "name": "TEXTO 1 ATIVACAO HORACIO",
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "whatsapp",
+        "operation": "enviarBotoes",
+        "channelToken": "7bd364cd-14f5-422f-9d8a-b2ddbcb21cff",
+        "recipientNumber": "={{ $item(\"0\").$node[\"Webhook2\"].json[\"body\"][\"message\"][\"from\"] }}",
+        "bodyText": "*Teve INDICAÇÃO?* 👇🏼",
+        "buttons": {
+          "buttonValues": [
+            {
+              "id": "500",
+              "title": "Sim"
+            },
+            {
+              "id": "501",
+              "title": "Não"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-notificame-hub.notificaMeHub",
+      "typeVersion": 1,
+      "position": [
+        688,
+        -1376
+      ],
+      "id": "ce77c543-0211-4bd4-a0dc-d4f9cbd8ca35",
+      "name": "TEXTO 2 ATIVACAO HORACIO indicacao",
+      "credentials": {
+        "notificamehubApi": {
+          "id": "xSAK2eT8azLQNjnW",
+          "name": "NotificaMe Hub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.message.contents[0].type }}",
+                    "rightValue": "interactive",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "dbc42c09-1abc-42e2-8c72-fdf69f318615"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        208,
+        -2128
+      ],
+      "id": "22868341-23bf-470a-ba4b-7b0dec3d9ba1",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook2').item.json.body.message.contents[0].id }}",
+                    "rightValue": "301",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "88592f26-1c63-4b9a-a6a1-480d7e8af024"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SERPRO INSTALACAO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "727d47a5-bce9-4679-94a8-3228178260bb",
+                    "leftValue": "={{ $('Webhook2').item.json.body.message.contents[0].id }}",
+                    "rightValue": "201",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SOLUTI INSTALACAO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "555c9741-1bb5-45c4-bc56-207f4c412412",
+                    "leftValue": "={{ $('Webhook2').item.json.body.message.contents[0].id }}",
+                    "rightValue": "101",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SYNGULAR INSTALACAO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6ebb4ff7-fa5b-4249-b7ba-6abe74a9fe10",
+                    "leftValue": "={{ $('Webhook2').item.json.body.message.contents[0].id }}",
+                    "rightValue": "111",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ATENDIMENTO IMEDIATO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c592a25f-ad4d-45c4-a1dd-ce0fb0f109c4",
+                    "leftValue": "={{ $('Webhook2').item.json.body.message.contents[0].id }}",
+                    "rightValue": "=100",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CONTABILIDADE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cb413555-48a7-4f85-81ef-9ec92be6b111",
+                    "leftValue": "={{ $('Webhook2').item.json.body.message.contents[0].id }}",
+                    "rightValue": "400",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HORACIO ATIVAR"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7ec95ff1-f150-4d77-95b8-39287d6cb959",
+                    "leftValue": "={{ $('Webhook2').item.json.body.message.contents[0].id }}",
+                    "rightValue": "500",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HORACIO INDICACAO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3980a0a0-7c51-492f-b458-e3e74ee3c26f",
+                    "leftValue": "={{ $('Webhook2').item.json.body.message.contents[0].id }}",
+                    "rightValue": "HORACIO ",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0190a84c-6ce7-4d47-af42-caf7a98cebdf",
+                    "leftValue": "={{ $('Webhook2').item.json.body.message.contents[0].id }}",
+                    "rightValue": "200",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "contabilidade2"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7ce88ff8-a731-403d-8ca3-177a0dad902b",
+                    "leftValue": "={{ $('Webhook2').item.json.body.message.contents[0].id }}",
+                    "rightValue": "300",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "contabilidade3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        112,
+        -1904
+      ],
+      "id": "0f0663b5-c9e1-4a23-bf64-634850a07a81",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Webhook2').item.json.body.message.from }}",
+        "messageText": "*Como emitir o Certificado Digital?* 👇🏼 \n\n|_Resumidamente..._ \nBaixe o *INSTALADOR SERPRO:* 🖥️ *NO COMPUTADOR* 🔗 \nhttps://certificados.serpro.gov.br/instalador/ \n\n1️⃣ Digite CPF e DATA DE NASCIMENTO do TITULAR \n2️⃣ Insira o CÓDIGO DE INSTALAÇÃO \n3️⃣ Defina um PIN (SENHA) \n\n _Caso prefira..._\n  📄🎬 *MANUAL EM PDF E VÍDEO:* 👉🏼 https://nahoradigital.com.br/emissao-a1-serpro-passo-a-passo/  \n*Que Deus Abençoe a sua Jornada!* 🙏🏼 ",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        -2320
+      ],
+      "id": "6e898117-cd98-46af-a457-bf32956d238e",
+      "name": "INSTALACAO SERPRO",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Webhook2').item.json.body.message.from }}",
+        "messageText": "=*Como emitir o Certificado Digital?* 👇🏼\n\n_Resumidamente..._\n\n*Acesse o link abaixo:*\n🖥️ *NO COMPUTADOR*\nhttps://emissao-online.soluti.com.br/issue/plugin \n\n1️⃣ Insira o *Usuário* e *Senha de Emissão*\n2️⃣ Baixe o *Plugin* (se necessário)\n3️⃣ Insira a *Senha de Emissão*\nou Crie uma *Nova Senha*\n4️⃣ *Baixe* o Certificado\n\n_Caso prefira..._\n\n📄 *MANUAL EM PDF:*\n👉🏼 https://nahoradigital.com.br/certificado-digital/como-instalar-certificado-a1-soluti/\n\n*Que Deus Abençoe a sua Jornada!* 🙏🏼",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -1936
+      ],
+      "id": "30273dc3-1714-4f65-ab2a-7fe3ff2cdf72",
+      "name": "INSTALACAO SOLUTI",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Webhook2').item.json.body.message.from }}",
+        "messageText": "=📜 *DÚVIDAS FREQUENTES:*\n\n👉🏼 *USUÁRIO:*\nSequência composta por letras e números.\nDisponível no *E-mail* de Aprovação\nE no *Documento Reservado.*\n\n👉🏼 *SENHA DE EMISSÃO:*\nGerada pelo sistema\nno momento da videoconferência.\n\n🚨 *NÃO ESQUEÇA A SENHA!*\n🚨 Anote ou tire um print da tela!",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -1936
+      ],
+      "id": "28c29e76-fcc2-4702-9923-0b48eaccbfa3",
+      "name": "INSTALACAO SOLUTI 2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Webhook2').item.json.body.message.from }}",
+        "messageText": "Como emitir o Certificado Digital? 👇🏼\n_Resumidamente..._\n\nAcesse o link abaixo: 🖥️ NO COMPUTADOR\nhttps://mp.syngularid.com.br/protocolo/emissao\n\n1️⃣ Insira o Protocolo e CPF \n2️⃣ Digite o Código de Emissão \n3️⃣ Assine o Termo de Titularidade \n4️⃣ Defina uma Senha \n5️⃣ Salve o Certificado  \n\n⚠️ O Código de Emissão é enviado na Videoconferência!",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        -2128
+      ],
+      "id": "182712cd-e299-464b-83ac-751fd9450fb1",
+      "name": "SYNGULAR INSTRUÇOES1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -2128
+      ],
+      "id": "974cf953-0ada-435d-a63e-caf1ef09e318",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -2320
+      ],
+      "id": "e10cf6ce-cbf5-4b0f-b135-5d4bde2ee434",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "fileSelector": "serproinstalacao",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -2320
+      ],
+      "id": "5455e5be-73d6-4d5e-bf3d-c80570daeb76",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "fileSelector": "syngularinstalacao",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -2128
+      ],
+      "id": "3797b9bf-9e21-49ec-98ec-7a424fa5ab2f",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "D1d0yLTOfmkzR8b0",
+          "mode": "list",
+          "cachedResultName": "[AUX][NHD]ACIONA ATENDIMENTO HUMANO E DESATIVA IA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "body_data_key_remoteJid": "={{ $('Webhook2').item.json.body.message.from }}"
+          },
+          "matchingColumns": [
+            "body_data_key_remoteJid"
+          ],
+          "schema": [
+            {
+              "id": "body_data_key_remoteJid",
+              "displayName": "body_data_key_remoteJid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        -1760
+      ],
+      "name": "Call [AUX][NHD]ACIONA ATENDIMENTO HUMANO E DESATIVA IA",
+      "id": "e3722ba9-b906-4750-bf65-72b6215ef643"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "NA HORA DIGITAL",
+        "remoteJid": "={{ $('Webhook2').item.json.body.message.from }}",
+        "messageText": "=Em alguns instantes você receberá as instruções de emissão do seu certificado digital por e-mail. Basta encaminhar o e-mail para a sua contabilidade.\n\nPrecisa resolver de forma mais rápida? 🤔👇🏼  \n\nNos envie o contato da sua contabilidade que nós falaremos com o(a) responsável agora mesmo, para auxiliar no processo de emissão do seu certificado digital 👍🏼",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        672,
+        -1568
+      ],
+      "id": "e716c211-88e7-4f56-8ca1-255686acdfda",
+      "name": "INSTALACAO SOLUTI1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "TN0d3Hp5tLC6Pe8c",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ Array.from({ length: $response.body.pages }, (_, i) => i + 1) }}"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1408,
+        -1824
+      ],
+      "id": "8a909d86-06c5-4144-8336-b9fa0dd6d7b9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Webhook2').item.json.body.message.from }}_isFluxo_",
+        "value": "CRIAPEDIDONHDindica"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        -1616
+      ],
+      "id": "f8f56c3f-6a5d-43f0-a83d-33ec6343f18d",
+      "name": "Redis",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Webhook2').item.json.body.message.from }}_isFluxo_",
+        "value": "CRIAPEDIDONHD"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        -1440
+      ],
+      "id": "452bb14e-a576-4a54-b156-80bdb2a90780",
+      "name": "Redis1",
+      "credentials": {
+        "redis": {
+          "id": "DrCkybLexARZJlrd",
+          "name": "Redis account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook2": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.digiyou.com.br",
+            "content-length": "888",
+            "content-type": "application/json",
+            "accept-encoding": "gzip",
+            "user-agent": "Go-http-client/2.0"
+          },
+          "params": {},
+          "query": {
+            "hub_access_token": "4e19124e-bb27-11f0-88f5-0e386dc8b623.00ab2cb3-6fc4-49d8-be22-4d61dce9f48e"
+          },
+          "body": {
+            "type": "MESSAGE",
+            "id": "c69f16e6-deca-4a14-82cd-d9c61853dfef",
+            "timestamp": "2025-11-18 07:01:35 pm",
+            "subscriptionId": "00ab2cb3-6fc4-49d8-be22-4d61dce9f48e",
+            "providerMessageId": "ZEdNckhIbnQvU3haSk50YjF6UHBTTWFiMkgyNkNpQXZwTHB1Wk4zREFsbzhHbnI3cS9GeXRsdGR2ckFNeHFXUlFwMU5qSGdnYy9BV2tXMExhZDJJZklHWHViYmx0TzNwOCsybkMxVkFoL2c9",
+            "channel": "whatsapp_business_account",
+            "direction": "IN",
+            "message": {
+              "id": "c69f16e6-deca-4a14-82cd-d9c61853dfef",
+              "from": "556192626256",
+              "to": "00ab2cb3-6fc4-49d8-be22-4d61dce9f48e",
+              "direction": "IN",
+              "channel": "whatsapp_business_account",
+              "visitor": {
+                "name": "Mateus",
+                "firstName": "",
+                "lastName": "",
+                "picture": ""
+              },
+              "contents": [
+                {
+                  "type": "interactive",
+                  "id": "501",
+                  "text": "Não"
+                }
+              ],
+              "timestamp": "2025-11-18 07:01:35 pm",
+              "context": {
+                "from": "556182902828",
+                "id": "ZEdNckhIbnQvU3haSk50YjF6UHBTTWNnOVcyd2xiWlZuWTRIdnRqaDNWUWFoU1I0Nkt3UnNrMk1Db3JiTWR2RTlIWEFZWGw4MkxTZHdYNUpOd1dTR1E9PQ=="
+              }
+            }
+          },
+          "webhookUrl": "https://n8n.digiyou.com.br/webhook/0dd67c4a-149a-4964-a04e-ddc4b377f5be",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        []
+      ]
+    },
+    "TEXTO 1 ATIVACAO HORACIO": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "INSTALACAO SOLUTI": {
+      "main": [
+        [
+          {
+            "node": "INSTALACAO SOLUTI 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "SYNGULAR INSTRUÇOES1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "INSTALACAO SERPRO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "INSTALACAO SOLUTI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call [AUX][NHD]ACIONA ATENDIMENTO HUMANO E DESATIVA IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "INSTALACAO SOLUTI1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "TEXTO 2 ATIVACAO HORACIO indicacao",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "INSTALACAO SOLUTI1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "INSTALACAO SOLUTI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "074cb934-b860-4f45-8e96-a21ee1c11cf8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a4e6e89e9165353daaf549e4be688003560f694fbfe7fdab27a7bc8f66d6a538"
+  },
+  "id": "6ebmWWLco5XyM497",
+  "tags": []
+}
